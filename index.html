@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IELTS Flashcards</title>
+<style>
+  :root{
+    --bg:#f4f5fa; --panel:#fff; --ink:#1e2233; --muted:#6b7187; --line:#e3e5ee;
+    --accent:#4255ff; --accent-soft:#eef0ff; --good:#18a058; --bad:#e5484d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0 8px 0 0;color:var(--accent);cursor:pointer}
+  nav{display:flex;gap:4px}
+  nav button{border:none;background:none;color:var(--muted);font-weight:600}
+  nav button.on{background:var(--accent-soft);color:var(--accent)}
+  header .sp{flex:1}
+  main{max-width:960px;margin:0 auto;padding:24px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px}
+  button:hover{border-color:var(--accent)}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.primary:hover{filter:brightness(1.08)}
+  button.danger{color:var(--bad)}
+  button.icon{padding:6px 10px}
+  button.learn{font-size:13px;padding:6px 10px;white-space:nowrap}
+  button.learn.on{background:#e9f7ef;color:var(--good);border-color:#bfe6cf}
+  select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+  textarea{width:100%;min-height:160px;font-family:Consolas,monospace;font-size:13px}
+  h2{margin:0 0 4px}
+  h3{margin:28px 0 0;display:flex;align-items:center;gap:10px}
+  .muted{color:var(--muted);font-size:14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:20px}
+  .folder{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:.15s;position:relative}
+  .folder:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 18px rgba(66,85,255,.08)}
+  .folder .name{font-weight:600;font-size:17px}
+  .folder .date{color:var(--muted);font-size:13px;margin-top:4px}
+  .folder .count{margin-top:14px;display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:13px}
+  .folder .lvl{position:absolute;top:16px;right:16px}
+  .folder.learned-box{background:linear-gradient(135deg,#e9f7ef,#fff);border-color:#bfe6cf}
+  .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+  .bar>div{height:100%;background:var(--good)}
+  .list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr 1.3fr auto;gap:14px;align-items:center}
+  .item.done-item{background:#fafdfb}
+  .item .w{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .item .ipa{color:var(--muted);font-size:13px}
+  .item .acts{display:flex;gap:4px;align-items:center}
+  .known-dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .known-dot.k{background:var(--good)} .known-dot.u{background:var(--bad)}
+  .lvl{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;color:#fff;letter-spacing:.03em}
+  .lvl-A1{background:#22c55e}.lvl-A2{background:#14b8a6}.lvl-B1{background:#3b82f6}
+  .lvl-B2{background:#6366f1}.lvl-C1{background:#a855f7}.lvl-C2{background:#e11d48}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+  .chips button{border-radius:20px;padding:5px 14px;font-size:14px}
+  .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  /* study */
+  .study{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:10px}
+  .score{display:flex;gap:16px;font-weight:600;font-size:15px}
+  .score .g{color:var(--good)} .score .b{color:var(--bad)} .score .l{color:var(--accent)}
+  .progress{width:100%;max-width:680px;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+  .progress>div{height:100%;background:var(--accent);transition:width .2s}
+  .scene{width:100%;max-width:680px;height:360px;perspective:1400px;cursor:pointer}
+  .card{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+  .card.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;background:var(--panel);border-radius:18px;box-shadow:0 10px 30px rgba(30,34,51,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+  .face.back{transform:rotateY(180deg)}
+  .face .big{font-size:44px;font-weight:600}
+  .face .def{font-size:30px}
+  .face .ipa{color:var(--muted);font-size:20px;margin-top:10px}
+  .face .az{color:var(--muted);font-size:17px;margin-top:18px}
+  .face .tag{position:absolute;top:14px;left:18px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:flex;gap:8px;align-items:center}
+  .face .learned-flag{position:absolute;bottom:14px;color:var(--good);font-size:13px;font-weight:600}
+  .speak{position:absolute;top:12px;right:14px;font-size:20px;border:none;background:var(--accent-soft);border-radius:50%;width:44px;height:44px;padding:0}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .controls .counter{min-width:80px;text-align:center;font-weight:600}
+  .know{background:#e9f7ef;color:var(--good);border-color:#bfe6cf}
+  .dont{background:#fdecec;color:var(--bad);border-color:#f5c2c3}
+  .hint{color:var(--muted);font-size:13px}
+  .modal-bg{position:fixed;inset:0;background:rgba(20,22,35,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+  .modal{background:var(--panel);border-radius:16px;padding:22px;width:min(560px,92vw);display:flex;flex-direction:column;gap:12px}
+  .modal label{font-size:13px;color:var(--muted)}
+  .modal input{width:100%}
+  .done{background:var(--panel);border-radius:18px;padding:40px;text-align:center;max-width:680px;width:100%}
+  .done .big{font-size:40px;margin:10px 0}
+  .stats{display:flex;justify-content:center;gap:28px;margin-top:16px}
+  .stats div{font-size:28px;font-weight:700}
+  .stats span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+  a.btn{font:inherit;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;white-space:nowrap}
+  a.btn.icon{padding:6px 10px;font-size:13px}
+  a.btn:hover{border-color:var(--accent)}
+  .face .src{position:absolute;bottom:14px;right:18px;font-size:12px;color:var(--muted)}
+  .switch{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="go('home')">📚 IELTS Flashcards</h1>
+  <nav>
+    <button id="nav-home" onclick="go('home')">📁 Qovluqlar</button>
+    <button id="nav-learned" onclick="go('learned')">🏆 Öyrəndiklərim</button>
+  </nav>
+  <div class="sp"></div>
+  <label class="muted" for="voiceSel">Səs:</label>
+  <select id="voiceSel" title="Tələffüz səsi"></select>
+  <button class="icon" onclick="speak('Hello, how are you today?')" title="Səsi yoxla">🔊</button>
+</header>
+<main id="app"></main>
+
+<script>
+/* ---------- Storage ---------- */
+const KEY = 'ielts_flashcards_v1';
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+let db = JSON.parse(localStorage.getItem(KEY) || 'null') || { folders: [], seeded: [] };
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const todayStr = () => { const d = new Date(); return [d.getDate(), d.getMonth() + 1, d.getFullYear()].map(n => String(n).padStart(2, '0')).join('.'); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lvl = l => l ? `<span class="lvl lvl-${esc(l)}">${esc(l)}</span>` : '';
+const jsArg = s => esc(JSON.stringify(s));
+const levelOptions = sel => LEVELS.map(l => `<option ${l === sel ? 'selected' : ''}>${l}</option>`).join('');
+
+/* ---------- Seed: words sent in chat (each set is added only once) ---------- */
+const SEEDS = [{
+  id: 'seed-2026-12-11-family', folder: '2026-12-11', level: 'A1',
+  rows: `family|/ˈfæm.əl.i/|group of related people|ailə
+parents|/ˈpeə.rənts/|mother and father|valideynlər
+mother|/ˈmʌð.ər/|female parent|ana
+mom|/mɒm/|informal: mother|mama
+father|/ˈfɑː.ðər/|male parent|ata
+dad|/dæd/|informal: father|papa
+child|/tʃaɪld/|young person|uşaq
+children|/ˈtʃɪl.drən/|plural of child|uşaqlar
+son|/sʌn/|male child|oğul
+daughter|/ˈdɔː.tər/|female child|qız övlad
+baby|/ˈbeɪ.bi/|very young child|körpə
+brother|/ˈbrʌð.ər/|male sibling|qardaş
+sister|/ˈsɪs.tər/|female sibling|bacı
+sibling|/ˈsɪb.lɪŋ/|brother or sister|bacı-qardaş
+grandparents|/ˈɡræn.peə.rənts/|parents of your parents|nənə-baba
+grandmother|/ˈɡræn.mʌð.ər/|mother of your parent|nənə
+grandfather|/ˈɡræn.fɑː.ðər/|father of your parent|baba
+grandchild|/ˈɡræn.tʃaɪld/|child of your child|nəvə
+uncle|/ˈʌŋ.kəl/|parent's brother|əmi / dayı
+aunt|/ɑːnt/|parent's sister|xala / bibi
+niece|/niːs/|brother's or sister's daughter|qardaş / bacı qızı
+nephew|/ˈnef.juː/|brother's or sister's son|qardaş / bacı oğlu
+husband|/ˈhʌz.bənd/|married man|ər
+wife|/waɪf/|married woman|arvad
+parents-in-law|/ˈpeə.rənts ɪn lɔː/|spouse's parents|qaynana və qaynata
+mother-in-law|/ˈmʌð.ər ɪn lɔː/|wife's or husband's mother|qaynana
+father-in-law|/ˈfɑː.ðər ɪn lɔː/|wife's or husband's father|qaynata
+son-in-law|/ˈsʌn ɪn lɔː/|daughter's husband|kürəkən
+daughter-in-law|/ˈdɔː.tər ɪn lɔː/|son's wife|gəlin
+stepmother|/ˈstep.mʌð.ər/|father's new wife|ögey ana
+stepfather|/ˈstep.fɑː.ðər/|mother's new husband|ögey ata
+stepsister|/ˈstep.sɪs.tər/|stepmother's daughter|ögey bacı
+stepbrother|/ˈstep.brʌð.ər/|stepfather's son|ögey qardaş
+twin|/twɪn/|one of two born together|əkiz
+only child|/ˈəʊn.li tʃaɪld/|no siblings|tək uşaq
+married|/ˈmær.id/|having a husband or wife|evli
+single|/ˈsɪŋ.ɡəl/|not married|subay
+divorced|/dɪˈvɔːst/|no longer married|boşanmış`
+}, {
+  id: 'seed-2026-12-11-relationships', folder: '2026-12-11', level: 'A1',
+  rows: `widow|/ˈwɪd.əʊ/|woman whose husband died|dul qadın
+widower|/ˈwɪd.əʊ.ər/|man whose wife died|dul kişi
+family tree|/ˈfæm.əl.i triː/|diagram of relatives|nəsil ağacı
+home|/həʊm/|place you live|ev
+house|/haʊs/|building for living|ev
+apartment|/əˈpɑːt.mənt/|flat|mənzil
+neighbor|/ˈneɪ.bər/|person living near|qonşu
+friend|/frend/|person you like|dost
+best friend|/ˌbest ˈfrend/|closest friend|ən yaxşı dost
+relationship|/rɪˈleɪ.ʃən.ʃɪp/|connection between people|münasibət
+relative|/ˈrel.ə.tɪv/|family member|qohum`
+}, {
+  id: 'seed-2026-12-11-cousin', folder: '2026-12-11', level: 'A1', after: 'aunt',
+  rows: `cousin|/ˈkʌz.ən/|child of your uncle or aunt|əmioğlu / xalaqızı`
+}];
+/* hər günün qovluğu: sabit açar → ad və tarix */
+const SEED_FOLDERS = {
+  '2026-12-11': { name: 'Family, Home & Relationships', date: '11.12.2026', level: 'A1', oldName: 'Family' },
+};
+function parseRows(text, level) {
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const p = l.split(/\t|\|/).map(s => s.trim());
+    if (p.length === 2) return { term: p[0], ipa: '', def: p[1], az: '' };
+    if (p.length === 3) return p[1].startsWith('/') ? { term: p[0], ipa: p[1], def: p[2], az: '' } : { term: p[0], ipa: '', def: p[1], az: p[2] };
+    return { term: p[0], ipa: p[1] || '', def: p[2] || '', az: p[3] || '' };
+  }).filter(c => c.term && c.def).map(c => ({ id: uid(), status: null, level, learned: null, ...c }));
+}
+function seedFolder(key) {
+  const m = SEED_FOLDERS[key];
+  let f = db.folders.find(f => f.key === key)
+       || db.folders.find(f => !f.key && f.date === m.date && f.name === m.oldName);
+  if (!f) { f = { id: uid(), name: m.name, date: m.date, level: m.level, cards: [] }; db.folders.push(f); }
+  if (!f.key) { f.key = key; if (f.name === m.oldName) f.name = m.name; }   // bir dəfəlik yeni ad
+  return f;
+}
+SEEDS.forEach(s => {
+  if (db.seeded.includes(s.id)) { seedFolder(s.folder); return; }
+  const f = seedFolder(s.folder);
+  const have = new Set(f.cards.map(c => c.term.toLowerCase()));
+  const fresh = parseRows(s.rows, s.level).filter(c => !have.has(c.term.toLowerCase()));
+  const at = s.after ? f.cards.findIndex(c => c.term.toLowerCase() === s.after) : -1;
+  if (at >= 0) f.cards.splice(at + 1, 0, ...fresh); else f.cards.push(...fresh);
+  db.seeded.push(s.id);
+});
+/* köhnə məlumatı yeni formata keçir (heç nə silinmir) */
+db.folders.forEach(f => {
+  f.level = f.level || 'A1';
+  f.cards.forEach(c => { c.level = c.level || f.level; if (c.learned === undefined) c.learned = null; });
+});
+save();
+
+/* ---------- Pronunciation (British English) ---------- */
+let voices = [];
+const voiceSel = document.getElementById('voiceSel');
+function rankVoice(v) {
+  let s = 0;
+  if (v.lang === 'en-GB' || v.lang === 'en_GB') s += 100;
+  else if (v.lang.startsWith('en')) s += 10;
+  if (/natural|neural|online/i.test(v.name)) s += 50;
+  if (/google uk/i.test(v.name)) s += 40;
+  if (/sonia|ryan|libby|maisie|thomas|hazel|george|susan/i.test(v.name)) s += 5;
+  return s;
+}
+function loadVoices() {
+  voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('en')).sort((a, b) => rankVoice(b) - rankVoice(a));
+  // yalnız ən yaxşı 2 süni səs + real insan səsi
+  const nice = v => v.name.replace(/Microsoft |Google |Online |\(Natural\)|English|United States|United Kingdom|UK|US|[-–()]/g, ' ').replace(/\s+/g, ' ').trim() || v.name;
+  const acc = v => /GB/i.test(v.lang) ? 'UK' : /US/i.test(v.lang) ? 'US' : v.lang;
+  const saved = localStorage.getItem(KEY + '_voice2') || 'human';
+  voiceSel.innerHTML = `<option value="human">🎙 Real insan səsi (UK)</option>` +
+    voices.slice(0, 2).map(v => `<option value="${esc(v.name)}">🤖 Süni: ${esc(nice(v))} (${acc(v)})</option>`).join('');
+  voiceSel.value = [...voiceSel.options].some(o => o.value === saved) ? saved : 'human';
+}
+voiceSel.onchange = () => localStorage.setItem(KEY + '_voice2', voiceSel.value);
+speechSynthesis.onvoiceschanged = loadVoices; loadVoices();
+function speak(text, rate = 0.9) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices.find(v => v.name === voiceSel.value) || voices[0];
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+  u.rate = rate;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Real human recordings (Wiktionary / Wikimedia Commons, UK first) ---------- */
+localStorage.removeItem(KEY + '_audio'); localStorage.removeItem(KEY + '_mode');   // köhnə, işləməyən mənbənin qalıqları
+const audioCache = JSON.parse(localStorage.getItem(KEY + '_audio2') || '{}');
+let currentAudio = null;
+function accentOf(file, label) {
+  const s = file + ' ' + label;
+  if (/\b(UK|RP|England|English|British|London|Scotland|Wales)\b|^en-(uk|gb)-|Vealhurl/i.test(s)) return { a: 'UK', score: 4 };
+  if (/\b(Australia|AU|NZ|New Zealand|Ireland|Irish)\b|^en-au-/i.test(s)) return { a: 'AU', score: 2 };
+  if (/\b(US|GA|American|California|Canada|CA|New York|Texas)\b|^en-(us|ca)-/i.test(s)) return { a: 'US', score: 1 };
+  return { a: '', score: 1.5 };
+}
+async function humanAudio(term) {
+  const key = term.toLowerCase().trim();
+  if (key in audioCache) return audioCache[key];
+  try {
+    const r = await fetch('https://en.wiktionary.org/w/api.php?action=parse&format=json&origin=*&prop=wikitext&redirects=1&page=' + encodeURIComponent(key));
+    if (!r.ok) return null;                   // müvəqqəti xəta: yadda saxlama, sonra yenə yoxla
+    const j = await r.json();
+    const wt = j.parse?.wikitext?.['*'] || '';
+    const sec = (wt.match(/==English==([\s\S]*?)(\n==[^=]|$)/) || [, ''])[1];
+    const files = [...sec.matchAll(/\{\{audio\|en\|([^|}]+)((?:\|[^}]*)?)\}\}/gi)]
+      .map(m => ({ file: m[1].trim(), ...accentOf(m[1].trim(), m[2]) }))
+      .sort((a, b) => b.score - a.score);
+    audioCache[key] = files.length
+      ? { url: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(files[0].file), accent: files[0].a }
+      : null;
+    localStorage.setItem(KEY + '_audio2', JSON.stringify(audioCache));
+    return audioCache[key];
+  } catch { return null; }                    // internet yoxdur
+}
+function setSrc(text) { const el = document.getElementById('src-label'); if (el) el.textContent = text; }
+async function playWord(term) {
+  speechSynthesis.cancel(); if (currentAudio) currentAudio.pause();
+  let why = '';
+  if (voiceSel.value === 'human') {
+    setSrc('⏳');
+    const a = await humanAudio(term);
+    if (a) {
+      try {
+        currentAudio = new Audio(a.url);
+        await currentAudio.play();
+        setSrc(`🎙 Real insan səsi${a.accent ? ' (' + a.accent + ')' : ''}`);
+        return;
+      } catch (e) { why = e.name === 'NotAllowedError' ? ' — 🔊 bas' : ' — real səs yüklənmədi'; }
+    } else why = navigator.onLine ? ' — bu sözün real səsi yoxdur' : ' — internet yoxdur';
+  }
+  speak(term);
+  const v = voices.find(v => v.name === voiceSel.value) || voices[0];
+  setSrc(`🤖 Süni səs${v ? ' (' + (/GB/i.test(v.lang) ? 'UK' : /US/i.test(v.lang) ? 'US' : v.lang) + ')' : ''}${why}`);
+}
+const cambridgeUrl = term => 'https://dictionary.cambridge.org/dictionary/english/' + encodeURIComponent(term.toLowerCase().trim().replace(/\s+/g, '-'));
+const cambridgeBtn = (term, extra = '') => `<a class="btn ${extra}" href="${cambridgeUrl(term)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Cambridge Dictionary-də aç: UK və US səsi, nümunə cümlələr">📖 Cambridge</a>`;
+
+/* ---------- Helpers ---------- */
+const app = document.getElementById('app');
+let state = { view: 'home' };
+const folderById = id => db.folders.find(f => f.id === id);
+const findCard = (fid, cid) => folderById(fid)?.cards.find(c => c.id === cid);
+const allLearned = () => db.folders.flatMap(f => f.cards.filter(c => c.learned).map(c => ({ f, c })));
+function toggleLearned(fid, cid) {
+  const c = findCard(fid, cid); if (!c) return;
+  c.learned = c.learned ? null : todayStr();
+  if (c.learned) c.status = 'k';
+  save(); render();
+}
+
+/* ---------- Router ---------- */
+function go(view, extra = {}) { state = { view, ...extra }; render(); window.scrollTo(0, 0); }
+function render() {
+  document.getElementById('nav-home').classList.toggle('on', state.view === 'home' || state.view === 'folder');
+  document.getElementById('nav-learned').classList.toggle('on', state.view === 'learned');
+  if (state.view === 'home') return renderHome();
+  if (state.view === 'folder') return renderFolder();
+  if (state.view === 'learned') return renderLearned();
+  if (state.view === 'study') return renderStudy();
+}
+
+/* ---------- Home ---------- */
+function renderHome() {
+  const folders = [...db.folders].reverse();
+  const total = db.folders.reduce((a, f) => a + f.cards.length, 0);
+  const learned = allLearned().length;
+  app.innerHTML = `
+    <div class="row">
+      <div style="flex:1"><h2>Qovluqlar</h2><div class="muted">${db.folders.length} qovluq · ${total} söz · 🏆 ${learned} öyrənilib</div></div>
+      <button onclick="exportData()" title="Bütün məlumatı fayla yadda saxla">⬇ Backup</button>
+      <button onclick="importData()" title="Backup faylını yüklə">⬆ Bərpa et</button>
+      <button class="primary" onclick="folderModal()">+ Yeni qovluq</button>
+    </div>
+    <div class="grid">
+      <div class="folder learned-box" onclick="go('learned')">
+        <div class="name">🏆 Öyrəndiklərim</div>
+        <div class="date">Səviyyələrə görə (A1–C2)</div>
+        <div class="count" style="background:#d6f3e2;color:var(--good)">${learned} söz</div>
+      </div>
+      ${folders.map(f => {
+        const l = f.cards.filter(c => c.learned).length;
+        return `<div class="folder" onclick="go('folder',{id:'${f.id}'})">
+          ${lvl(f.level)}
+          <div class="name">${esc(f.name)}</div>
+          <div class="date">📅 ${esc(f.date)}</div>
+          <div class="count">${f.cards.length} söz</div>
+          <div class="bar" title="${l} / ${f.cards.length} öyrənilib"><div style="width:${f.cards.length ? l / f.cards.length * 100 : 0}%"></div></div>
+        </div>`; }).join('')}
+    </div>`;
+}
+
+/* ---------- Folder ---------- */
+function itemRow(f, c, opts = {}) {
+  return `<div class="item ${c.learned ? 'done-item' : ''}">
+    <div class="known-dot ${c.status || ''}" title="${c.status === 'k' ? 'Bilirəm' : c.status === 'u' ? 'Öyrənirəm' : 'Hələ baxılmayıb'}"></div>
+    <div><div class="w">${lvl(c.level)} ${esc(c.term)}</div><div class="ipa">${esc(c.ipa)}</div></div>
+    <div>${esc(c.def)}${c.az ? `<div class="ipa">${esc(c.az)}</div>` : ''}${opts.showFolder ? `<div class="ipa">📁 ${esc(f.name)} · ✔ ${esc(c.learned)}</div>` : ''}</div>
+    <div class="acts">
+      <button class="icon" onclick="playWord(${jsArg(c.term)})" title="Dinlə">🔊</button>
+      ${cambridgeBtn(c.term, 'icon')}
+      <button class="learn ${c.learned ? 'on' : ''}" onclick="toggleLearned('${f.id}','${c.id}')" title="${c.learned ? 'Öyrəndiklərimdən çıxar' : 'Öyrəndiklərimə əlavə et'}">${c.learned ? '✔ Öyrəndim' : 'Öyrəndim'}</button>
+      ${opts.showFolder ? '' : `<button class="icon" onclick="cardModal('${f.id}','${c.id}')" title="Redaktə">✏️</button>
+      <button class="icon danger" onclick="deleteCard('${f.id}','${c.id}')" title="Sil">✕</button>`}
+    </div>
+  </div>`;
+}
+function renderFolder() {
+  const f = folderById(state.id); if (!f) return go('home');
+  const active = f.cards.filter(c => !c.learned);
+  const learned = f.cards.length - active.length;
+  const unknown = active.filter(c => c.status === 'u').length;
+  app.innerHTML = `
+    <div class="row" style="margin-bottom:6px"><button onclick="go('home')">← Geri</button></div>
+    <div class="row">
+      <div style="flex:1"><h2>${lvl(f.level)} ${esc(f.name)}</h2><div class="muted">📅 ${esc(f.date)} · ${f.cards.length} söz · 🏆 ${learned} öyrənilib · ❌ ${unknown} öyrənirəm</div></div>
+      <button onclick="folderModal('${f.id}')">✏️ Redaktə</button>
+      <button class="danger" onclick="deleteFolder('${f.id}')">🗑 Sil</button>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="primary" ${active.length ? '' : 'disabled'} onclick="studyFolder('${f.id}','all')">▶ Kartlarla öyrən (${active.length})</button>
+      ${unknown ? `<button onclick="studyFolder('${f.id}','unknown')">🔁 Yalnız bilmədiklərim (${unknown})</button>` : ''}
+      <div style="flex:1"></div>
+      <button onclick="cardModal('${f.id}')">+ Söz əlavə et</button>
+      <button onclick="bulkModal('${f.id}')">📋 Toplu əlavə</button>
+    </div>
+    <div class="list">
+      ${active.map(c => itemRow(f, c)).join('') || '<div class="muted">Öyrənilməmiş söz qalmayıb 🎉</div>'}
+    </div>
+    ${learned ? `<h3>🏆 Bu qovluqda öyrəndiklərim <span class="muted">(${learned})</span></h3>
+    <div class="list">${f.cards.filter(c => c.learned).map(c => itemRow(f, c)).join('')}</div>` : ''}`;
+}
+
+/* ---------- Learned ---------- */
+function renderLearned() {
+  const all = allLearned();
+  const filter = state.level || 'ALL';
+  const levels = LEVELS.filter(l => filter === 'ALL' || l === filter);
+  app.innerHTML = `
+    <div class="row"><div style="flex:1"><h2>🏆 Öyrəndiklərim</h2><div class="muted">${all.length} söz öyrənilib</div></div>
+      <button class="primary" ${all.length ? '' : 'disabled'} onclick="studyLearned('ALL')">▶ Hamısını təkrarla</button></div>
+    <div class="chips">
+      <button class="${filter === 'ALL' ? 'on' : ''}" onclick="go('learned')">Hamısı (${all.length})</button>
+      ${LEVELS.map(l => `<button class="${filter === l ? 'on' : ''}" onclick="go('learned',{level:'${l}'})">${l} (${all.filter(x => x.c.level === l).length})</button>`).join('')}
+    </div>
+    ${all.length ? '' : '<p class="muted" style="margin-top:24px">Hələ heç bir söz öyrənilməyib. Qovluqdakı sözlərin yanında və ya kartda <b>Öyrəndim</b> düyməsini bas.</p>'}
+    ${levels.map(l => {
+      const items = all.filter(x => x.c.level === l);
+      if (!items.length) return filter === 'ALL' ? '' : `<p class="muted" style="margin-top:24px">${l} səviyyəsində hələ söz yoxdur.</p>`;
+      return `<h3>${lvl(l)} <span class="muted">${items.length} söz</span><span style="flex:1"></span>
+        <button onclick="studyLearned('${l}')">▶ Təkrarla</button></h3>
+        <div class="list">${items.map(x => itemRow(x.f, x.c, { showFolder: true })).join('')}</div>`;
+    }).join('')}`;
+}
+
+/* ---------- Study ---------- */
+let study = null;
+function studyFolder(fid, mode) {
+  const f = folderById(fid);
+  const items = f.cards.filter(c => !c.learned && (mode === 'all' || c.status === 'u')).map(c => [f.id, c.id]);
+  startStudy(items, `${f.name}`, { view: 'folder', id: fid });
+}
+function studyLearned(level) {
+  const items = allLearned().filter(x => level === 'ALL' || x.c.level === level).map(x => [x.f.id, x.c.id]);
+  startStudy(items, `Öyrəndiklərim${level === 'ALL' ? '' : ' · ' + level}`, { view: 'learned', level: level === 'ALL' ? undefined : level });
+}
+function startStudy(items, title, back) {
+  if (!items.length) return;
+  study = { items, title, back, i: 0, flipped: false, known: 0, unknown: 0, learned: 0, wrong: [],
+    showAz: localStorage.getItem(KEY + '_az') === '1', auto: localStorage.getItem(KEY + '_auto') !== '0' };
+  go('study');
+}
+const curCard = () => findCard(...study.items[study.i]);
+const goBack = () => go(study.back.view, study.back);
+function renderStudy() {
+  if (!study) return go('home');
+  if (study.i >= study.items.length) {
+    const total = study.known + study.unknown + study.learned;
+    const pct = total ? Math.round((study.known + study.learned) / total * 100) : 0;
+    app.innerHTML = `
+      <div class="study"><div class="done">
+        <div style="font-size:50px">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</div>
+        <div class="big">${pct}% düz</div>
+        <div class="stats">
+          <div style="color:var(--good)">${study.known}<span>✅ Bilirəm</span></div>
+          <div style="color:var(--bad)">${study.unknown}<span>❌ Bilmirəm</span></div>
+          <div style="color:var(--accent)">${study.learned}<span>🏆 Öyrəndim</span></div>
+        </div>
+        ${study.wrong.length ? `<div class="muted" style="margin-top:18px">Səhv etdiklərin: <b>${study.wrong.map(k => esc(findCard(...k)?.term)).join(', ')}</b></div>` : ''}
+        <div class="row" style="justify-content:center;margin-top:24px">
+          <button onclick="goBack()">← Geri</button>
+          <button onclick="startStudy(study.items, study.title, study.back)">🔄 Yenidən</button>
+          ${study.wrong.length ? `<button class="primary" onclick="startStudy(study.wrong, study.title, study.back)">🔁 Səhvləri təkrarla (${study.wrong.length})</button>` : ''}
+        </div>
+      </div></div>`;
+    return;
+  }
+  const c = curCard();
+  if (!c) { study.items.splice(study.i, 1); return renderStudy(); }
+  app.innerHTML = `
+    <div class="row" style="margin-bottom:10px">
+      <button onclick="goBack()">← ${esc(study.title)}</button>
+      <div style="flex:1"></div>
+      <label class="switch"><input type="checkbox" ${study.auto ? 'checked' : ''} onchange="study.auto=this.checked;localStorage.setItem(KEY+'_auto',this.checked?'1':'0')"> Avto səsləndir</label>
+      <label class="switch"><input type="checkbox" ${study.showAz ? 'checked' : ''} onchange="study.showAz=this.checked;localStorage.setItem(KEY+'_az',this.checked?'1':'0');renderStudy()"> AZ tərcümə</label>
+      <button onclick="shuffle()">🔀 Qarışdır</button>
+    </div>
+    <div class="study">
+      <div class="score"><span class="g">✅ ${study.known} düz</span><span class="b">❌ ${study.unknown} səhv</span><span class="l">🏆 ${study.learned} öyrəndim</span></div>
+      <div class="progress"><div style="width:${study.i / study.items.length * 100}%"></div></div>
+      <div class="scene" onclick="flip()">
+        <div class="card ${study.flipped ? 'flipped' : ''}" id="card">
+          <div class="face front">
+            <span class="tag">${lvl(c.level)} Söz</span>
+            <button class="speak" onclick="event.stopPropagation();playWord(${jsArg(c.term)})" title="Dinlə (S)">🔊</button>
+            <div class="big">${esc(c.term)}</div>
+            ${c.ipa ? `<div class="ipa">${esc(c.ipa)}</div>` : ''}
+            <div class="src" id="src-label"></div>
+            ${c.learned ? `<div class="learned-flag">✔ Öyrənilib · ${esc(c.learned)}</div>` : ''}
+          </div>
+          <div class="face back">
+            <span class="tag">${lvl(c.level)} Definition</span>
+            <button class="speak" onclick="event.stopPropagation();speak(${jsArg(c.def)})" title="Definitionı dinlə">🔊</button>
+            <div class="def">${esc(c.def)}</div>
+            ${study.showAz && c.az ? `<div class="az">🇦🇿 ${esc(c.az)}</div>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="prev()" ${study.i === 0 ? 'disabled' : ''}>←</button>
+        <button class="dont" onclick="mark('u')">❌ Bilmirəm</button>
+        <div class="counter">${study.i + 1} / ${study.items.length}</div>
+        <button class="know" onclick="mark('k')">✅ Bilirəm</button>
+        <button onclick="next()">→</button>
+        ${cambridgeBtn(c.term)}
+      </div>
+      ${c.learned ? '' : `<button class="learn" onclick="learnCurrent()">🏆 Öyrəndim — Öyrəndiklərimə əlavə et</button>`}
+      <div class="hint">Space — çevir · ← → — keç · 1 — bilmirəm · 2 — bilirəm · 3 — öyrəndim · S — səsləndir</div>
+    </div>`;
+  if (study.auto && !study.flipped && !study.spoken) { study.spoken = true; setTimeout(() => playWord(c.term), 250); }
+}
+function flip() { study.flipped = !study.flipped; document.getElementById('card').classList.toggle('flipped', study.flipped); }
+function next() { study.i++; study.flipped = false; study.spoken = false; renderStudy(); }
+function prev() { if (study.i > 0) { study.i--; study.flipped = false; study.spoken = false; renderStudy(); } }
+function mark(s) {
+  const c = curCard(); c.status = s; save();
+  if (s === 'k') study.known++; else { study.unknown++; study.wrong.push(study.items[study.i]); }
+  next();
+}
+function learnCurrent() {
+  const c = curCard(); if (c.learned) return;
+  c.learned = todayStr(); c.status = 'k'; save(); study.learned++; next();
+}
+function shuffle() {
+  const rest = study.items.slice(study.i);
+  for (let j = rest.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [rest[j], rest[k]] = [rest[k], rest[j]]; }
+  study.items = study.items.slice(0, study.i).concat(rest); study.flipped = false; study.spoken = false; renderStudy();
+}
+document.addEventListener('keydown', e => {
+  if (state.view !== 'study' || !study || study.i >= study.items.length || document.querySelector('.modal-bg')) return;
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); flip(); }
+  else if (e.key === 'ArrowRight') next();
+  else if (e.key === 'ArrowLeft') prev();
+  else if (e.key === '1') mark('u');
+  else if (e.key === '2') mark('k');
+  else if (e.key === '3') learnCurrent();
+  else if (e.key.toLowerCase() === 's') playWord(curCard().term);
+});
+
+/* ---------- Modals ---------- */
+function modal(html, onSave) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal">${html}<div class="row" style="justify-content:flex-end"><button data-x>Ləğv et</button><button class="primary" data-ok>Yadda saxla</button></div></div>`;
+  const close = () => bg.remove();
+  bg.querySelector('[data-x]').onclick = close;
+  bg.onclick = e => { if (e.target === bg) close(); };
+  bg.querySelector('[data-ok]').onclick = () => { if (onSave(bg) !== false) close(); };
+  document.body.appendChild(bg);
+  const first = bg.querySelector('input,textarea'); first && first.focus();
+}
+function folderModal(id) {
+  const f = id ? folderById(id) : null;
+  modal(`<h2>${f ? 'Qovluğu redaktə et' : 'Yeni qovluq'}</h2>
+    <label>Ad</label><input id="m-name" value="${esc(f ? f.name : '')}" placeholder="məs. Family, Education...">
+    <label>Tarix</label><input id="m-date" value="${esc(f ? f.date : todayStr())}">
+    <label>Səviyyə (yeni sözlər üçün)</label><select id="m-level">${levelOptions(f ? f.level : 'A1')}</select>
+    ${f ? `<label class="switch"><input type="checkbox" id="m-all"> Bu qovluqdakı bütün sözlərin səviyyəsini də dəyiş</label>` : ''}`, bg => {
+    const name = bg.querySelector('#m-name').value.trim() || 'Yeni qovluq';
+    const date = bg.querySelector('#m-date').value.trim() || todayStr();
+    const level = bg.querySelector('#m-level').value;
+    if (f) {
+      Object.assign(f, { name, date, level });
+      if (bg.querySelector('#m-all').checked) f.cards.forEach(c => c.level = level);
+      save(); render();
+    } else { const nf = { id: uid(), name, date, level, cards: [] }; db.folders.push(nf); save(); go('folder', { id: nf.id }); }
+  });
+}
+function deleteFolder(id) {
+  const f = folderById(id);
+  if (!confirm(`"${f.name}" qovluğu və içindəki ${f.cards.length} söz silinsin? (Öyrəndiklərimdən də silinəcək)`)) return;
+  db.folders = db.folders.filter(x => x.id !== id); save(); go('home');
+}
+function cardModal(fid, cid) {
+  const f = folderById(fid), c = cid ? f.cards.find(x => x.id === cid) : null;
+  modal(`<h2>${c ? 'Sözü redaktə et' : 'Söz əlavə et'}</h2>
+    <label>Söz (English)</label><input id="m-term" value="${esc(c?.term)}">
+    <label>Tələffüz (IPA, istəyə görə)</label><input id="m-ipa" value="${esc(c?.ipa)}" placeholder="/ˈwɜːd/">
+    <label>Definition (English)</label><input id="m-def" value="${esc(c?.def)}">
+    <label>Azərbaycanca (istəyə görə)</label><input id="m-az" value="${esc(c?.az)}">
+    <label>Səviyyə</label><select id="m-level">${levelOptions(c ? c.level : f.level)}</select>`, bg => {
+    const v = k => bg.querySelector('#m-' + k).value.trim();
+    if (!v('term') || !v('def')) { alert('Söz və definition boş olmamalıdır.'); return false; }
+    const data = { term: v('term'), ipa: v('ipa'), def: v('def'), az: v('az'), level: v('level') };
+    if (c) Object.assign(c, data);
+    else f.cards.push({ id: uid(), status: null, learned: null, ...data });
+    save(); render();
+  });
+}
+function deleteCard(fid, cid) {
+  const f = folderById(fid); f.cards = f.cards.filter(c => c.id !== cid); save(); render();
+}
+function bulkModal(fid) {
+  const f = folderById(fid);
+  modal(`<h2>Toplu əlavə</h2>
+    <div class="muted">Hər sətirdə bir söz. Sütunları <b>|</b> və ya Tab ilə ayır (Word/Excel cədvəlindən birbaşa kopyalaya bilərsən):<br>
+    <code>söz | /ipa/ | definition | tərcümə</code> və ya sadəcə <code>söz | definition</code></div>
+    <textarea id="m-bulk" placeholder="cousin | /ˈkʌz.ən/ | child of your aunt or uncle | əmioğlu / xalaoğlu"></textarea>
+    <label>Səviyyə</label><select id="m-level">${levelOptions(f.level)}</select>`, bg => {
+    const cards = parseRows(bg.querySelector('#m-bulk').value, bg.querySelector('#m-level').value);
+    if (!cards.length) { alert('Heç bir söz tapılmadı.'); return false; }
+    f.cards.push(...cards); save(); render();
+  });
+}
+
+/* ---------- Backup ---------- */
+function exportData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  a.download = `flashcards-backup-${todayStr()}.json`; a.click();
+}
+function importData() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = async () => {
+    try {
+      const data = JSON.parse(await inp.files[0].text());
+      if (!Array.isArray(data.folders)) throw 0;
+      if (!confirm('Hazırkı məlumat backup faylı ilə əvəz olunsun?')) return;
+      localStorage.setItem(KEY, JSON.stringify(data)); location.reload();
+    } catch { alert('Fayl düzgün deyil.'); }
+  };
+  inp.click();
+}
+
+render();
+</script>
+</body>
+</html>
