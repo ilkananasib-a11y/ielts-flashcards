@@ -94,6 +94,35 @@
   a.btn:hover{border-color:var(--accent)}
   .face .src{position:absolute;bottom:14px;right:18px;font-size:12px;color:var(--muted)}
   .switch{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+  /* grammar */
+  .rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:14px;line-height:1.65}
+  .rule h3{margin:0 0 8px}
+  .rule p{margin:6px 0}
+  .rule ul{margin:6px 0;padding-left:22px}
+  .rule table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+  .rule th,.rule td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  .rule th{background:var(--accent-soft)}
+  .rule b,.rule .hl{color:var(--accent)}
+  .rule .note{background:#fff8e6;border-left:4px solid #f5b400;padding:8px 12px;border-radius:8px;margin:10px 0}
+  .tbl-wrap{overflow-x:auto}
+  .example{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
+  .example:first-of-type{border-top:none}
+  .example .en{font-weight:500}
+  .example .az{color:var(--muted);font-size:14px}
+  .gscore{position:sticky;top:64px;z-index:3;background:var(--bg);padding:10px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-weight:600}
+  .ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px}
+  .ex.ok{border-color:#bfe6cf;background:#f6fcf8}
+  .ex.bad{border-color:#f5c2c3;background:#fff8f8}
+  .ex .num{color:var(--muted);font-size:13px;font-weight:600}
+  .ex .q{font-size:17px;margin-top:4px;line-height:1.5}
+  .ex .q .blank{display:inline-block;min-width:60px;border-bottom:2px solid var(--accent);color:var(--accent);font-weight:600;text-align:center}
+  .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .opt.correct{background:#e9f7ef;border-color:var(--good);color:var(--good);font-weight:600}
+  .opt.wrong{background:#fdecec;border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+  .gapline{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .gapline input{flex:1;min-width:140px;max-width:320px}
+  .why{margin-top:10px;font-size:14px;color:var(--ink)}
+  .why .ans{color:var(--good);font-weight:600}
   .item .ipa{white-space:nowrap}
 
   /* klaviatura qısayolları yazısı: toxunma ekranlı cihazlarda (telefon, planşet) göstərilmir */
@@ -103,7 +132,7 @@
     header{padding:10px 14px;gap:8px}
     header h1{font-size:16px;flex:1;margin:0;white-space:nowrap}
     nav{order:5;flex:1 0 100%}
-    nav button{flex:1;padding:8px 10px;font-size:14px}
+    nav button{flex:1;padding:8px 4px;font-size:13px;white-space:nowrap}
     header .sp, header label[for=voiceSel], header > button.icon{display:none}
     #voiceSel{max-width:175px;font-size:13px;padding:7px 6px}
     main{padding:14px}
@@ -134,6 +163,13 @@
     .score{font-size:14px;gap:12px}
     .switch{font-size:13px}
     .done{padding:26px 16px}
+    .rule{padding:14px}
+    .rule table{font-size:13px}
+    .rule th,.rule td{padding:5px 6px}
+    .gscore{top:96px;font-size:14px}
+    .ex{padding:14px}
+    .ex .q{font-size:16px}
+    .opt{flex:1 1 40%}
     .stats{gap:16px}
   }
 </style>
@@ -144,6 +180,7 @@
   <nav>
     <button id="nav-home" onclick="go('home')">📁 Qovluqlar</button>
     <button id="nav-learned" onclick="go('learned')">🏆 Öyrəndiklərim</button>
+    <button id="nav-grammar" onclick="go('grammar')">📘 Grammar</button>
   </nav>
   <div class="sp"></div>
   <label class="muted" for="voiceSel">Səs:</label>
@@ -381,6 +418,9 @@ function go(view, extra = {}) { state = { view, ...extra }; render(); window.scr
 function render() {
   document.getElementById('nav-home').classList.toggle('on', state.view === 'home' || state.view === 'folder');
   document.getElementById('nav-learned').classList.toggle('on', state.view === 'learned');
+  document.getElementById('nav-grammar').classList.toggle('on', state.view === 'grammar' || state.view === 'lesson');
+  if (state.view === 'grammar') return renderGrammar();
+  if (state.view === 'lesson') return renderLesson();
   if (state.view === 'home') return renderHome();
   if (state.view === 'folder') return renderFolder();
   if (state.view === 'learned') return renderLearned();
@@ -478,6 +518,108 @@ function renderLearned() {
         <button onclick="studyLearned('${l}')">▶ Təkrarla</button></h3>
         <div class="list">${items.map(x => itemRow(x.f, x.c, { showFolder: true })).join('')}</div>`;
     }).join('')}`;
+}
+
+/* ---------- Grammar ----------
+   Dərslər burada saxlanır (hər gün yeni dərs əlavə olunur). Format:
+   { id, title, date, level, intro,
+     sections: [{ h, html }],                       // qayda izahı
+     examples: [{ en, az }],                        // nümunə cümlələr (🔊 ilə)
+     exercises: [
+       { type:'mc',  q:'She ___ to work.', options:['go','goes'], a:1, why:'...' },
+       { type:'gap', q:'I ___ (be) tired.', a:['am', "'m"], why:'...' } ] }      */
+const GRAMMAR = [];
+let gprog = JSON.parse(localStorage.getItem(KEY + '_grammar') || '{}');   // { lessonId: { best, done } }
+const saveG = () => localStorage.setItem(KEY + '_grammar', JSON.stringify(gprog));
+let gsess = null;                                                          // { id, ans: { i: {ok, val} } }
+const lessonById = id => GRAMMAR.find(l => l.id === id);
+const blankify = q => esc(q).replace(/_{2,}/g, '<span class="blank">&nbsp;?&nbsp;</span>');
+const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.!?]+$/, '').replace(/\s+/g, ' ').trim();
+
+function renderGrammar() {
+  const list = [...GRAMMAR].reverse();
+  app.innerHTML = `
+    <div class="row"><div style="flex:1"><h2>📘 Grammar</h2><div class="muted">${GRAMMAR.length} dərs · qayda + nümunələr + tapşırıqlar</div></div></div>
+    ${list.length ? `<div class="grid">${list.map(L => {
+      const p = gprog[L.id];
+      return `<div class="folder" onclick="openLesson('${L.id}')">
+        ${lvl(L.level)}
+        <div class="name">${esc(L.title)}</div>
+        <div class="date">📅 ${esc(L.date)}</div>
+        <div class="count">${L.exercises.length} tapşırıq</div>
+        ${p ? `<span class="muted" style="margin-left:6px">Ən yaxşı: <b>${p.best}%</b></span>` : ''}
+        <div class="bar"><div style="width:${p ? p.best : 0}%"></div></div>
+      </div>`; }).join('')}</div>`
+      : '<p class="muted" style="margin-top:24px">Hələ grammar dərsi yoxdur. Bugünkü mövzunu Claude-a göndər, o burada dərs və tapşırıqlar hazırlayacaq.</p>'}`;
+}
+function openLesson(id) { gsess = { id, ans: {} }; go('lesson', { id }); }
+function renderLesson() {
+  const L = lessonById(state.id); if (!L) return go('grammar');
+  if (!gsess || gsess.id !== L.id) gsess = { id: L.id, ans: {} };
+  app.innerHTML = `
+    <div class="row" style="margin-bottom:6px"><button onclick="go('grammar')">← Grammar</button></div>
+    <h2>${lvl(L.level)} ${esc(L.title)}</h2>
+    <div class="muted">📅 ${esc(L.date)} · ${L.exercises.length} tapşırıq</div>
+    ${L.intro ? `<p>${L.intro}</p>` : ''}
+    ${(L.sections || []).map(s => `<div class="rule"><h3>${esc(s.h)}</h3><div class="tbl-wrap">${s.html}</div></div>`).join('')}
+    ${L.examples?.length ? `<div class="rule"><h3>Nümunələr</h3>${L.examples.map(e => `
+      <div class="example"><button class="icon" onclick="speak(${jsArg(e.en)})" title="Dinlə">🔊</button>
+        <div><div class="en">${esc(e.en)}</div>${e.az ? `<div class="az">${esc(e.az)}</div>` : ''}</div></div>`).join('')}</div>` : ''}
+    <h3 style="margin-top:30px">✍️ Tapşırıqlar</h3>
+    <div class="gscore" id="gscore"></div>
+    <div id="exlist">${L.exercises.map((_, i) => `<div class="ex" id="ex-${i}"></div>`).join('')}</div>
+    <div id="gresult"></div>`;
+  L.exercises.forEach((_, i) => drawEx(L, i));
+  drawScore(L);
+}
+function drawEx(L, i) {
+  const x = L.exercises[i], r = gsess.ans[i], el = document.getElementById('ex-' + i);
+  el.className = 'ex' + (r ? (r.ok ? ' ok' : ' bad') : '');
+  const correctText = x.type === 'mc' ? x.options[x.a] : [].concat(x.a)[0];
+  el.innerHTML = `<div class="num">${i + 1}. ${x.type === 'mc' ? 'Düzgün variantı seç' : 'Boşluğu doldur'}</div>
+    <div class="q">${blankify(x.q)}</div>
+    ${x.type === 'mc'
+      ? `<div class="opts">${x.options.map((o, j) => `<button class="opt ${r ? (j === x.a ? 'correct' : (r.val === j ? 'wrong' : '')) : ''}" ${r ? 'disabled' : ''} onclick="answerMC(${i},${j})">${esc(o)}</button>`).join('')}</div>`
+      : `<div class="gapline"><input id="gap-${i}" ${r ? 'disabled' : ''} value="${esc(r ? r.val : '')}" placeholder="cavabı yaz..." autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')answerGap(${i})">
+         ${r ? '' : `<button class="primary" onclick="answerGap(${i})">Yoxla</button>`}</div>`}
+    ${r ? `<div class="why">${r.ok ? '✅ Düzdür!' : `❌ Düzgün cavab: <span class="ans">${esc(correctText)}</span>`}${x.why ? ` — ${esc(x.why)}` : ''}</div>` : ''}`;
+}
+function drawScore(L) {
+  const vals = Object.values(gsess.ans), ok = vals.filter(v => v.ok).length, n = L.exercises.length;
+  document.getElementById('gscore').innerHTML = `<span style="color:var(--good)">✅ ${ok} düz</span><span style="color:var(--bad)">❌ ${vals.length - ok} səhv</span><span class="muted">${vals.length} / ${n}</span>`;
+  const res = document.getElementById('gresult');
+  if (vals.length < n) { res.innerHTML = ''; return; }
+  const pct = Math.round(ok / n * 100);
+  const p = gprog[L.id] || { best: 0 };
+  gprog[L.id] = { best: Math.max(p.best, pct), done: todayStr() }; saveG();
+  res.innerHTML = `<div class="done" style="margin:20px auto">
+    <div style="font-size:46px">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</div>
+    <div class="big">${pct}% düz</div>
+    <div class="muted">${ok} / ${n} · Ən yaxşı nəticə: ${gprog[L.id].best}%</div>
+    <div class="row" style="justify-content:center;margin-top:20px">
+      <button onclick="openLesson('${L.id}')">🔄 Yenidən</button>
+      ${ok < n ? `<button class="primary" onclick="retryWrong()">🔁 Səhvləri təkrarla (${n - ok})</button>` : ''}
+    </div></div>`;
+}
+function answerMC(i, j) {
+  const L = lessonById(gsess.id), x = L.exercises[i];
+  if (gsess.ans[i]) return;
+  gsess.ans[i] = { ok: j === x.a, val: j };
+  drawEx(L, i); drawScore(L);
+}
+function answerGap(i) {
+  const L = lessonById(gsess.id), x = L.exercises[i], inp = document.getElementById('gap-' + i);
+  if (gsess.ans[i] || !inp.value.trim()) return;
+  gsess.ans[i] = { ok: [].concat(x.a).some(a => norm(a) === norm(inp.value)), val: inp.value.trim() };
+  drawEx(L, i); drawScore(L);
+  const nextInp = document.getElementById('gap-' + (i + 1)); if (nextInp && !nextInp.disabled) nextInp.focus({ preventScroll: true });
+}
+function retryWrong() {
+  const L = lessonById(gsess.id);
+  Object.keys(gsess.ans).forEach(i => { if (!gsess.ans[i].ok) delete gsess.ans[i]; });
+  L.exercises.forEach((_, i) => drawEx(L, i)); drawScore(L);
+  const first = L.exercises.findIndex((_, i) => !gsess.ans[i]);
+  document.getElementById('ex-' + first)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 /* ---------- Study ---------- */
