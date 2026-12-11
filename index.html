@@ -46,7 +46,7 @@
   .list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
   .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr 1.3fr auto;gap:14px;align-items:center}
   .item.done-item{background:#fafdfb}
-  .item .w{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .item .wd{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .item .ipa{color:var(--muted);font-size:13px}
   .item .acts{display:flex;gap:4px;align-items:center}
   .known-dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
@@ -133,6 +133,42 @@
   .wtip .t{font-weight:700;font-size:15px}
   .wtip .base{font-weight:400;opacity:.7}
   .wtip .tr{opacity:.9}
+  /* söz şəkilləri */
+  .pic{display:inline-flex;align-items:center;justify-content:center;gap:.12em;line-height:1;font-weight:400;white-space:nowrap}
+  .pic .t{display:inline-block;transform-origin:50% 90%}
+  .pic .arr{font-size:.45em;color:var(--muted);margin:0 .05em}
+  .face .pic{font-size:66px;margin-bottom:16px}
+  .item .pic{font-size:22px;gap:0}
+  .pic .t{animation-duration:1.8s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+  .pic .t:nth-child(2){animation-delay:.18s}.pic .t:nth-child(3){animation-delay:.36s}.pic .t:nth-child(4){animation-delay:.54s}.pic .t:nth-child(5){animation-delay:.72s}
+  .a-float:not(.has-act) .t, .a-float .act{animation-name:p-float}
+  .a-bounce:not(.has-act) .t, .a-bounce .act{animation-name:p-bounce;animation-duration:1.2s}
+  .a-rock:not(.has-act) .t, .a-rock .act{animation-name:p-rock;animation-duration:2.2s}
+  .a-sway:not(.has-act) .t, .a-sway .act{animation-name:p-sway;animation-duration:2.6s}
+  .a-beat:not(.has-act) .t, .a-beat .act{animation-name:p-beat;animation-duration:1.4s;transform-origin:50% 50%}
+  .a-pop:not(.has-act) .t, .a-pop .act{animation-name:p-pop;animation-duration:2s;transform-origin:50% 50%}
+  .a-grow:not(.has-act) .t, .a-grow .act{animation-name:p-grow;animation-duration:2.6s}
+  .a-wave .act{animation-name:p-wave;animation-duration:1.6s;transform-origin:70% 85%}
+  .a-shake .act{animation-name:p-shake;animation-duration:1s;transform-origin:50% 50%}
+  .a-twin .t{animation-name:p-bounce;animation-duration:1.2s;animation-delay:0s !important}
+  .a-split .t:first-child{animation-name:p-splitL;animation-duration:3s;animation-delay:0s}
+  .a-split .t:last-child{animation-name:p-splitR;animation-duration:3s;animation-delay:0s}
+  .a-split .t:nth-child(2){animation-name:p-beat;animation-duration:3s;animation-delay:0s;transform-origin:50% 50%}
+  @keyframes p-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+  @keyframes p-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-18%)}60%{transform:translateY(-12%)}}
+  @keyframes p-rock{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+  @keyframes p-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  @keyframes p-beat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+  @keyframes p-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+  @keyframes p-grow{0%,100%{transform:scale(.8)}50%{transform:scale(1.08)}}
+  @keyframes p-wave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-22deg)}20%{transform:rotate(16deg)}30%{transform:rotate(-16deg)}40%{transform:rotate(10deg)}}
+  @keyframes p-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-7%) rotate(-6deg)}75%{transform:translateX(7%) rotate(6deg)}}
+  @keyframes p-splitL{0%,15%{transform:translateX(40%)}45%,85%{transform:translateX(-35%) rotate(-8deg)}100%{transform:translateX(40%)}}
+  @keyframes p-splitR{0%,15%{transform:translateX(-40%)}45%,85%{transform:translateX(35%) rotate(8deg)}100%{transform:translateX(-40%)}}
+  /* siyahıda şəkil yalnız üstünə gələndə hərəkət edir — səhifə sakit qalsın */
+  .item .pic .t{animation-play-state:paused}
+  .item:hover .pic .t{animation-play-state:running}
+  @media (prefers-reduced-motion: reduce){ .pic .t{animation:none !important} }
   .reading{font-size:17px;line-height:1.8;margin:4px 0}
   .reading b{color:var(--accent)}
   .rule h3 .icon{margin-left:6px;font-size:14px}
@@ -172,6 +208,7 @@
     .scene{height:min(56vh,340px)}
     .face{padding:22px}
     .face .big{font-size:34px}
+    .face .pic{font-size:52px;margin-bottom:10px}
     .face .def{font-size:22px}
     .face .ipa{font-size:17px}
     .controls{gap:6px}
@@ -432,6 +469,35 @@ function toggleLearned(fid, cid) {
   save(); render();
 }
 
+/* ---------- Söz şəkilləri (emoji + CSS animasiya) — göz yaddaşı üçün ----------
+   Format: 'emoji emoji|animasiya'. '*' ilə başlayan hissə ayrıca hərəkət edir, '→' ox kimi göstərilir.
+   Animasiyalar: float, bounce, rock, sway, beat, wave, shake, grow, pop, split, twin.
+   Yeni sözlər əlavə olunanda onların şəkilləri də bura əlavə olunur. */
+const PICS = {
+  'family': '👨‍👩‍👧‍👦|pop', 'parents': '👩 👨|sway', 'mother': '👩‍🍼|rock', 'mom': '🤱|rock',
+  'father': '👨‍👧|sway', 'dad': '👨‍👦|sway', 'child': '🧒|bounce', 'children': '🧒 👧 👦|bounce',
+  'son': '👫 → *👦|bounce', 'daughter': '👫 → *👧|bounce', 'baby': '👶|rock',
+  'brother': '👬|sway', 'sister': '👭|sway', 'sibling': '👦 👧|bounce',
+  'grandparents': '👵 👴|sway', 'grandmother': '👵|rock', 'grandfather': '👴|rock', 'grandchild': '👴 → 👨 → *👶|bounce',
+  'uncle': '🧔|sway', 'aunt': '👩‍🦰|sway', 'cousin': '🧒 *🧒|bounce', 'niece': '👧|bounce', 'nephew': '👦|bounce',
+  'husband': '🤵 *💍|beat', 'wife': '👰 *💍|beat',
+  'parents-in-law': '💍 → 👵 👴|sway', 'mother-in-law': '💍 → *👵|bounce', 'father-in-law': '💍 → *👴|bounce',
+  'son-in-law': '👧 💍 *🤵|bounce', 'daughter-in-law': '👦 💍 *👰|bounce',
+  'stepmother': '👨 *💞 👩|beat', 'stepfather': '👩 *💞 👨|beat', 'stepsister': '🔄 *👧|bounce', 'stepbrother': '🔄 *👦|bounce',
+  'twin': '🧒 🧒|twin', 'only child': '☝️ *🧒|bounce', 'married': '💑 *💍|beat', 'single': '🧍|sway', 'divorced': '🧑 💔 🧑|split',
+  'widow': '👩‍🦳 *🖤|beat', 'widower': '👨‍🦳 *🖤|beat', 'family tree': '*🌳 👨‍👩‍👧|grow',
+  'home': '🏡 *❤️|beat', 'house': '🏠|pop', 'apartment': '🏢|pop', 'neighbor': '🏠 *👋 🏠|wave',
+  'friend': '🧑 *🤝 🧑|shake', 'best friend': '🫂|beat', 'relationship': '🧑 *🔗 🧑|pop', 'relative': '👨‍👩‍👧 *🧓|bounce',
+};
+function picHtml(term) {
+  const spec = PICS[String(term).toLowerCase().trim()]; if (!spec) return '';
+  const [body, anim = 'float'] = spec.split('|');
+  const toks = body.trim().split(/\s+/);
+  const hasAct = toks.some(t => t.startsWith('*'));
+  return `<span class="pic a-${anim}${hasAct ? ' has-act' : ''}" aria-hidden="true">${toks.map(t =>
+    t === '→' ? '<span class="arr">→</span>' : `<span class="t${t.startsWith('*') ? ' act' : ''}">${t.replace(/^\*/, '')}</span>`).join('')}</span>`;
+}
+
 /* ---------- Router ---------- */
 /* Bölmə ünvanda (#/...) saxlanır: səhifəni yeniləyəndə və ya "geri" basanda olduğun yerdə qalırsan */
 function hashOf(st) {
@@ -487,7 +553,7 @@ function renderHome() {
       <div class="folder learned-box" onclick="go('learned')">
         <div class="name">🏆 Öyrəndiklərim</div>
         <div class="date">Səviyyələrə görə (A1–C2)</div>
-        <div class="count" style="background:#d6f3e2;color:var(--good)">${learned} söz</div>
+        <div class="count" style="background:#d6f3e2;color:var(--good)">${learned} söz · ${GRAMMAR.filter(L => lessonLearned(L.id)).length} dərs</div>
       </div>
       ${folders.map(f => {
         const l = f.cards.filter(c => c.learned).length;
@@ -505,7 +571,7 @@ function renderHome() {
 function itemRow(f, c, opts = {}) {
   return `<div class="item ${c.learned ? 'done-item' : ''}">
     <div class="known-dot ${c.status || ''}" title="${c.status === 'k' ? 'Bilirəm' : c.status === 'u' ? 'Öyrənirəm' : 'Hələ baxılmayıb'}"></div>
-    <div><div class="w">${lvl(c.level)} ${esc(c.term)}</div><div class="ipa">${esc(c.ipa)}</div></div>
+    <div><div class="wd">${lvl(c.level)} ${picHtml(c.term)} ${esc(c.term)}</div><div class="ipa">${esc(c.ipa)}</div></div>
     <div>${esc(c.def)}${c.az ? `<div class="ipa">${esc(c.az)}</div>` : ''}${opts.showFolder ? `<div class="ipa">📁 ${esc(f.name)} · ✔ ${esc(c.learned)}</div>` : ''}</div>
     <div class="acts">
       <button class="icon" onclick="playWord(${jsArg(c.term)})" title="Dinlə">🔊</button>
@@ -547,14 +613,26 @@ function renderLearned() {
   const all = allLearned();
   const filter = state.level || 'ALL';
   const levels = LEVELS.filter(l => filter === 'ALL' || l === filter);
+  const lessons = GRAMMAR.filter(L => lessonLearned(L.id));
+  const shownLessons = lessons.filter(L => filter === 'ALL' || L.level === filter);
+  const grammarHtml = shownLessons.length ? `
+    <h3>📘 Grammar dərsləri <span class="muted">${shownLessons.length} dərs</span><span style="flex:1"></span>
+      <button onclick="reviewOpts.mode='grammar';localStorage.setItem(KEY+'_review',JSON.stringify(reviewOpts));startReview()">▶ Təkrarla</button></h3>
+    <div class="grid" style="margin-top:12px">${shownLessons.map(L => `
+      <div class="folder" onclick="openLesson('${L.id}')">${lvl(L.level)}
+        <div class="name">${esc(L.title)}</div>
+        <div class="date">✔ ${esc(lessonLearned(L.id))} · ${L.exercises.length} tapşırıq</div>
+      </div>`).join('')}</div>` : '';
   app.innerHTML = `
-    <div class="row"><div style="flex:1"><h2>🏆 Öyrəndiklərim</h2><div class="muted">${all.length} söz öyrənilib</div></div>
+    <div class="row"><div style="flex:1"><h2>🏆 Öyrəndiklərim</h2><div class="muted">${all.length} söz · ${lessons.length} grammar dərsi öyrənilib</div></div>
       <button class="primary" ${all.length ? '' : 'disabled'} onclick="studyLearned('ALL')">▶ Hamısını təkrarla</button></div>
     <div class="chips">
       <button class="${filter === 'ALL' ? 'on' : ''}" onclick="go('learned')">Hamısı (${all.length})</button>
       ${LEVELS.map(l => `<button class="${filter === l ? 'on' : ''}" onclick="go('learned',{level:'${l}'})">${l} (${all.filter(x => x.c.level === l).length})</button>`).join('')}
     </div>
-    ${all.length ? '' : '<p class="muted" style="margin-top:24px">Hələ heç bir söz öyrənilməyib. Qovluqdakı sözlərin yanında və ya kartda <b>Öyrəndim</b> düyməsini bas.</p>'}
+    ${grammarHtml}
+    ${all.length || lessons.length ? '' : '<p class="muted" style="margin-top:24px">Hələ heç nə öyrənilməyib. Sözlərin yanında, kartda və ya grammar dərsində <b>Öyrəndim</b> düyməsini bas.</p>'}
+    ${all.length && lessons.length ? '<h3 style="margin-bottom:-6px">🔤 Sözlər</h3>' : ''}
     ${levels.map(l => {
       const items = all.filter(x => x.c.level === l);
       if (!items.length) return filter === 'ALL' ? '' : `<p class="muted" style="margin-top:24px">${l} səviyyəsində hələ söz yoxdur.</p>`;
@@ -699,6 +777,16 @@ const GRAMMAR = [
 ];
 let gprog = JSON.parse(localStorage.getItem(KEY + '_grammar') || '{}');   // { lessonId: { best, done } }
 const saveG = () => localStorage.setItem(KEY + '_grammar', JSON.stringify(gprog));
+const lessonLearned = id => gprog[id]?.learned || null;
+function toggleLessonLearned(id) {
+  const p = gprog[id] || { best: 0 };
+  gprog[id] = { ...p, learned: p.learned ? null : todayStr() }; saveG();
+  const y = scrollY; render(); scrollTo(0, y);
+}
+function lessonLearnBtn(id) {
+  const on = lessonLearned(id);
+  return `<button class="learn ${on ? 'on' : ''}" onclick="toggleLessonLearned('${id}')" title="${on ? 'Öyrəndiklərimdən çıxar' : 'Öyrəndiklərimə əlavə et'}">${on ? '✔ Öyrəndim · ' + on : '🏆 Öyrəndim'}</button>`;
+}
 let gsess = null;                                                          // { id, ans: { i: {ok, val} } }
 const lessonById = id => GRAMMAR.find(l => l.id === id);
 const blankify = q => esc(q).replace(/_{2,}/g, '<span class="blank">&nbsp;?&nbsp;</span>');
@@ -730,7 +818,8 @@ function renderGrammar() {
         <div class="name">${esc(L.title)}</div>
         <div class="date">📅 ${esc(L.date)}</div>
         <div class="count">${L.exercises.length} tapşırıq</div>
-        ${p ? `<span class="muted" style="margin-left:6px">Ən yaxşı: <b>${p.best}%</b></span>` : ''}
+        ${p?.learned ? `<span class="count" style="background:#d6f3e2;color:var(--good);margin-left:4px">✔ Öyrənildi</span>` : ''}
+        ${p?.best ? `<span class="muted" style="margin-left:6px">Ən yaxşı: <b>${p.best}%</b></span>` : ''}
         <div class="bar"><div style="width:${p ? p.best : 0}%"></div></div>
       </div>`; }).join('')}</div>`
       : '<p class="muted" style="margin-top:24px">Hələ grammar dərsi yoxdur. Bugünkü mövzunu Claude-a göndər, o burada dərs və tapşırıqlar hazırlayacaq.</p>'}`;
@@ -860,7 +949,7 @@ function renderLesson() {
   app.innerHTML = `
     <div class="row" style="margin-bottom:6px"><button onclick="go('grammar')">← Grammar</button></div>
     <h2>${lvl(L.level)} ${esc(L.title)}</h2>
-    <div class="muted">📅 ${esc(L.date)} · ${L.exercises.length} tapşırıq</div>
+    <div class="row" style="margin-top:4px"><div class="muted" style="flex:1">📅 ${esc(L.date)} · ${L.exercises.length} tapşırıq</div>${lessonLearnBtn(L.id)}</div>
     ${lessonBody(L)}
     <h3 style="margin-top:30px">✍️ Tapşırıqlar</h3>
     ${exercisesShell(L)}`;
@@ -900,7 +989,7 @@ function drawScore(L) {
     const p = gprog[L.id] || { best: 0 };
     gprog[L.id] = { best: Math.max(p.best, pct), done: todayStr() }; saveG();
     extra = ` · Ən yaxşı nəticə: ${gprog[L.id].best}%`;
-    again = `<button onclick="openLesson('${L.id}')">🔄 Yenidən</button>`;
+    again = `<button onclick="openLesson('${L.id}')">🔄 Yenidən</button>${lessonLearnBtn(L.id)}`;
   }
   res.innerHTML = `<div class="done" style="margin:20px auto">
     <div style="font-size:46px">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</div>
@@ -961,7 +1050,7 @@ function wordQuestion(c, pool) {
 function buildReview() {
   const pool = db.folders.flatMap(f => f.cards);
   const words = reviewOpts.mode === 'grammar' ? [] : allLearned().map(x => wordQuestion(x.c, pool));
-  const gram = reviewOpts.mode === 'words' ? [] : GRAMMAR.flatMap(L => L.exercises.map(x => ({ ...x, group: undefined, src: '📘 ' + L.title.replace(/^Lesson \d+:\s*/, '') })));
+  const gram = reviewOpts.mode === 'words' ? [] : reviewLessons().flatMap(L => L.exercises.map(x => ({ ...x, group: undefined, src: '📘 ' + L.title.replace(/^Lesson \d+:\s*/, '') })));
   let items;
   if (reviewOpts.mode === 'mix' && words.length && gram.length) {
     const half = Math.ceil(reviewOpts.n / 2);
@@ -970,19 +1059,22 @@ function buildReview() {
   } else items = [...words, ...gram];
   return shuffleArr(shuffleArr(items).slice(0, reviewOpts.n));
 }
+/* grammar təkrarı: öyrəndiyin dərslər; hələ heç biri işarələnməyibsə — bütün dərslər */
+const reviewLessons = () => { const l = GRAMMAR.filter(L => lessonLearned(L.id)); return l.length ? l : GRAMMAR; };
 function startReview() {
   gsess = { id: 'review', review: true, ans: {}, virtual: { id: 'review', title: 'Təkrar', exercises: buildReview() } };
   go('review');
 }
 function setReview(k, v) { reviewOpts[k] = v; localStorage.setItem(KEY + '_review', JSON.stringify(reviewOpts)); gsess = null; render(); }
 function renderReview() {
-  const nW = allLearned().length, nG = GRAMMAR.reduce((a, L) => a + L.exercises.length, 0);
+  const nW = allLearned().length, nG = reviewLessons().reduce((a, L) => a + L.exercises.length, 0);
+  const gNote = GRAMMAR.some(L => lessonLearned(L.id)) ? 'öyrəndiyin dərslərdən' : 'bütün dərslərdən';
   const chip = (k, v, t) => `<button class="${reviewOpts[k] === v ? 'on' : ''}" onclick="setReview('${k}', ${JSON.stringify(v).replace(/"/g, "'")})">${t}</button>`;
   const avail = reviewOpts.mode === 'words' ? nW : reviewOpts.mode === 'grammar' ? nG : nW + nG;
   const session = gsess?.review ? gsess.virtual : null;
   app.innerHTML = `
     <div class="row"><div style="flex:1"><h2>🔁 Təkrar</h2>
-      <div class="muted">Öyrəndiyin sözlər (🏆 ${nW}) və grammar tapşırıqları (📘 ${nG}) təsadüfi sırayla</div></div></div>
+      <div class="muted">Öyrəndiyin sözlər (🏆 ${nW}) və grammar tapşırıqları (📘 ${nG}, ${gNote}) təsadüfi sırayla</div></div></div>
     <div class="chips">${chip('mode', 'mix', '🎲 Qarışıq')}${chip('mode', 'words', '🔤 Yalnız sözlər')}${chip('mode', 'grammar', '📘 Yalnız grammar')}</div>
     <div class="chips">${[10, 20, 30].map(n => chip('n', n, n + ' sual')).join('')}</div>
     <div class="row" style="margin-top:16px">
@@ -1053,6 +1145,7 @@ function renderStudy() {
           <div class="face front">
             <span class="tag">${lvl(c.level)} Söz</span>
             <button class="speak" onclick="event.stopPropagation();playWord(${jsArg(c.term)})" title="Dinlə (S)">🔊</button>
+            ${picHtml(c.term)}
             <div class="big">${esc(c.term)}</div>
             ${c.ipa ? `<div class="ipa">${esc(c.ipa)}</div>` : ''}
             <div class="src" id="src-label"></div>
