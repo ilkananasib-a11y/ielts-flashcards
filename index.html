@@ -123,6 +123,11 @@
   .gapline input{flex:1;min-width:140px;max-width:320px}
   .why{margin-top:10px;font-size:14px;color:var(--ink)}
   .why .ans{color:var(--good);font-weight:600}
+  .exgroup{margin:26px 0 4px;color:var(--accent);font-size:16px}
+  .reading{font-size:17px;line-height:1.8;margin:4px 0}
+  .reading b{color:var(--accent)}
+  .rule h3 .icon{margin-left:6px;font-size:14px}
+  nav button span + span{margin-left:5px}
   .item .ipa{white-space:nowrap}
 
   /* klaviatura qısayolları yazısı: toxunma ekranlı cihazlarda (telefon, planşet) göstərilmir */
@@ -132,7 +137,11 @@
     header{padding:10px 14px;gap:8px}
     header h1{font-size:16px;flex:1;margin:0;white-space:nowrap}
     nav{order:5;flex:1 0 100%}
-    nav button{flex:1;padding:8px 4px;font-size:13px;white-space:nowrap}
+    nav{gap:2px}
+    nav button{flex:1;padding:6px 2px;font-size:11.5px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px}
+    nav button span:first-child{font-size:18px}
+    nav button span + span{margin-left:0}
+    .reading{font-size:16px}
     header .sp, header label[for=voiceSel], header > button.icon{display:none}
     #voiceSel{max-width:175px;font-size:13px;padding:7px 6px}
     main{padding:14px}
@@ -166,7 +175,7 @@
     .rule{padding:14px}
     .rule table{font-size:13px}
     .rule th,.rule td{padding:5px 6px}
-    .gscore{top:96px;font-size:14px}
+    .gscore{top:112px;font-size:14px}
     .ex{padding:14px}
     .ex .q{font-size:16px}
     .opt{flex:1 1 40%}
@@ -178,9 +187,10 @@
 <header>
   <h1 onclick="go('home')">📚 IELTS Flashcards</h1>
   <nav>
-    <button id="nav-home" onclick="go('home')">📁 Qovluqlar</button>
-    <button id="nav-learned" onclick="go('learned')">🏆 Öyrəndiklərim</button>
-    <button id="nav-grammar" onclick="go('grammar')">📘 Grammar</button>
+    <button id="nav-home" onclick="go('home')"><span>📁</span><span>Qovluqlar</span></button>
+    <button id="nav-learned" onclick="go('learned')"><span>🏆</span><span>Öyrəndiklərim</span></button>
+    <button id="nav-grammar" onclick="go('grammar')"><span>📘</span><span>Grammar</span></button>
+    <button id="nav-review" onclick="go('review')"><span>🔁</span><span>Təkrar</span></button>
   </nav>
   <div class="sp"></div>
   <label class="muted" for="voiceSel">Səs:</label>
@@ -419,6 +429,8 @@ function render() {
   document.getElementById('nav-home').classList.toggle('on', state.view === 'home' || state.view === 'folder');
   document.getElementById('nav-learned').classList.toggle('on', state.view === 'learned');
   document.getElementById('nav-grammar').classList.toggle('on', state.view === 'grammar' || state.view === 'lesson');
+  document.getElementById('nav-review').classList.toggle('on', state.view === 'review');
+  if (state.view === 'review') return renderReview();
   if (state.view === 'grammar') return renderGrammar();
   if (state.view === 'lesson') return renderLesson();
   if (state.view === 'home') return renderHome();
@@ -528,13 +540,152 @@ function renderLearned() {
      exercises: [
        { type:'mc',  q:'She ___ to work.', options:['go','goes'], a:1, why:'...' },
        { type:'gap', q:'I ___ (be) tired.', a:['am', "'m"], why:'...' } ] }      */
-const GRAMMAR = [];
+const GRAMMAR = [
+{
+  id: 'a1-l1-to-be', title: 'Lesson 1: Subject Pronouns & the Verb "To Be"', date: '11.12.2026', level: 'A1',
+  sections: [
+    { h: '1. Subject Pronouns — Şəxs əvəzlikləri', html: `
+      <table>
+        <tr><th>Pronoun</th><th>Azərbaycanca</th><th>Example</th></tr>
+        <tr><td><b>I</b></td><td>mən</td><td>I am a student.</td></tr>
+        <tr><td><b>You</b></td><td>sən / siz</td><td>You are kind.</td></tr>
+        <tr><td><b>He</b></td><td>o (kişi)</td><td>He is my friend.</td></tr>
+        <tr><td><b>She</b></td><td>o (qadın)</td><td>She is a doctor.</td></tr>
+        <tr><td><b>It</b></td><td>o (əşya, heyvan)</td><td>It is a cat.</td></tr>
+        <tr><td><b>We</b></td><td>biz</td><td>We are happy.</td></tr>
+        <tr><td><b>They</b></td><td>onlar</td><td>They are teachers.</td></tr>
+      </table>
+      <div class="note">💡 Azərbaycan dilində "o" hamı üçün eynidir, ingiliscədə isə kişi üçün <b>he</b>, qadın üçün <b>she</b>, əşya və heyvan üçün <b>it</b> deyilir.</div>` },
+    { h: '2. Verb "To Be" — Present Simple', html: `
+      <table>
+        <tr><th>Pronoun</th><th>Verb</th><th>Qısa forma</th><th>Example</th></tr>
+        <tr><td>I</td><td><b>am</b></td><td>I'm</td><td>I am 20 years old.</td></tr>
+        <tr><td>You</td><td><b>are</b></td><td>you're</td><td>You are tall.</td></tr>
+        <tr><td>He / She / It</td><td><b>is</b></td><td>he's / she's / it's</td><td>He is at school.</td></tr>
+        <tr><td>We / They</td><td><b>are</b></td><td>we're / they're</td><td>We are ready.</td></tr>
+      </table>
+      <div class="note">💡 Azərbaycan dilində "to be" çox vaxt şəkilçi ilə verilir: müəllim<b>əm</b> = I <b>am</b> a teacher, xoşbəxt<b>ik</b> = we <b>are</b> happy. İngiliscədə isə <b>am / is / are</b> mütləq yazılmalıdır.</div>` },
+    { h: '❗ Negative Form — İnkar', html: `
+      <p>Felin arxasına <b>not</b> əlavə olunur:</p>
+      <ul>
+        <li>I <b>am not</b> tired. → I'm not tired.</li>
+        <li>She <b>is not</b> here. → She <b>isn't</b> here.</li>
+        <li>They <b>are not</b> at home. → They <b>aren't</b> at home.</li>
+      </ul>
+      <div class="note">⚠️ "I amn't" deyilmir — yalnız <b>I'm not</b>.</div>` },
+    { h: '❓ Question Form — Sual', html: `
+      <p>Fel (<b>am / is / are</b>) cümlənin əvvəlinə keçir:</p>
+      <ul>
+        <li>You are happy. → <b>Are</b> you happy?</li>
+        <li>She is a nurse. → <b>Is</b> she a nurse?</li>
+        <li>They are from Italy. → <b>Are</b> they from Italy?</li>
+      </ul>` },
+  ],
+  examples: [
+    { en: 'I am a student.', az: 'Mən tələbəyəm.' },
+    { en: 'She is a doctor.', az: 'O, həkimdir.' },
+    { en: "He isn't at home.", az: 'O, evdə deyil.' },
+    { en: 'Are you happy?', az: 'Sən xoşbəxtsən?' },
+    { en: 'They are from Italy.', az: 'Onlar İtaliyadandır.' },
+  ],
+  reading: {
+    title: 'Mətn',
+    html: `Hello! <b>I am</b> John. <b>I am</b> from Canada. <b>This is</b> my friend, Alex. <b>He is</b> a teacher. <b>She is</b> Anna, and <b>she is</b> a doctor. <b>We are</b> at a café now. <b>It is</b> a nice place. <b>They are</b> our classmates. <b>Are you</b> here for the meeting? <b>I'm not</b> late, right? <b>Is she</b> okay? <b>We are</b> ready to start!`,
+    text: "Hello! I am John. I am from Canada. This is my friend, Alex. He is a teacher. She is Anna, and she is a doctor. We are at a café now. It is a nice place. They are our classmates. Are you here for the meeting? I'm not late, right? Is she okay? We are ready to start!",
+  },
+  exercises: [
+    { group: 'A. Fill in the blanks', type: 'gap', q: 'I ___ a teacher.', a: ['am'], why: 'I → am' },
+    { group: 'A. Fill in the blanks', type: 'gap', q: 'He ___ not my brother.', a: ['is'], why: 'he → is' },
+    { group: 'A. Fill in the blanks', type: 'gap', q: '___ they your friends?', a: ['are'], why: 'Sualda fel əvvələ keçir: they → Are' },
+    { group: 'A. Fill in the blanks', type: 'gap', q: 'She ___ 25 years old.', a: ['is'], why: 'Yaş "to be" ilə deyilir: she is 25' },
+    { group: 'A. Fill in the blanks', type: 'gap', q: 'We ___ happy.', a: ['are'], why: 'we → are' },
+    { group: 'B. Correct the mistakes', type: 'fix', q: 'You is kind.', a: ['You are kind.'], why: 'you → are' },
+    { group: 'B. Correct the mistakes', type: 'fix', q: 'They am from Spain.', a: ['They are from Spain.'], why: 'they → are; "am" yalnız I ilə' },
+    { group: 'B. Correct the mistakes', type: 'fix', q: 'Is you tired?', a: ['Are you tired?'], why: 'you → Are' },
+    { group: 'C. Translate into English', type: 'tr', q: 'Mən müəlliməm.', a: ['I am a teacher.'], why: 'Peşədən əvvəl "a" gəlir' },
+    { group: 'C. Translate into English', type: 'tr', q: 'O (qadın) evdədir.', a: ['She is at home.', 'She is home.'], why: 'qadın → she; evdə → at home' },
+    { group: 'C. Translate into English', type: 'tr', q: 'Biz xoşbəxtik.', a: ['We are happy.'] },
+    { group: 'C. Translate into English', type: 'tr', q: 'Onlar tələbədir.', a: ['They are students.'], why: 'Onlar → cəm: students' },
+    { group: 'C. Translate into English', type: 'tr', q: 'Sən acsan?', a: ['Are you hungry?'], why: 'Sualda Are əvvələ keçir' },
+    { group: 'D. Əlavə: düzgün formanı seç', type: 'mc', q: 'It ___ a cat.', options: ['am', 'is', 'are'], a: 1, why: 'it → is' },
+    { group: 'D. Əlavə: düzgün formanı seç', type: 'mc', q: 'I ___ tired. (inkar)', options: ["amn't", 'am not', "isn't"], a: 1, why: '"amn\'t" yoxdur — I am not / I\'m not' },
+    { group: 'D. Əlavə: düzgün formanı seç', type: 'mc', q: 'She ___ here. (inkar)', options: ["aren't", "isn't", 'am not'], a: 1, why: 'she → is not → isn\'t' },
+    { group: 'D. Əlavə: düzgün formanı seç', type: 'mc', q: '___ they from Italy?', options: ['Is', 'Am', 'Are'], a: 2, why: 'they → Are' },
+  ],
+},
+{
+  id: 'a1-l2-a-an', title: 'Lesson 2: A / An + Singular Nouns', date: '11.12.2026', level: 'A1',
+  sections: [
+    { h: '1. When do we use "a" or "an"?', html: `
+      <p><b>a</b> və ya <b>an</b> <b>tək sayda, sayıla bilən isimlərdən</b> əvvəl işlənir — bir şeydən <b>ilk dəfə</b> danışanda ("bir" mənasında).</p>
+      <table>
+        <tr><th></th><th>Nə vaxt?</th><th>Nümunə</th></tr>
+        <tr><td><b>a</b></td><td>söz <b>samit səsi</b> ilə başlayanda</td><td>a car, a teacher, a banana</td></tr>
+        <tr><td><b>an</b></td><td>söz <b>sait səsi</b> ilə başlayanda (a, e, i, o, u)</td><td>an apple, an egg, an orange</td></tr>
+      </table>` },
+    { h: '❗ Important: səsə bax, hərfə yox!', html: `
+      <ul>
+        <li><b>an hour</b> — <i>h</i> oxunmur, söz "our" kimi səslənir /aʊər/</li>
+        <li><b>a university</b> — söz /juː/ ("yu") səsi ilə başlayır, sait səsi deyil</li>
+      </ul>
+      <div class="note">💡 Sifət də nəzərə alınır: a book → <b>an</b> interesting book, a friend → <b>an</b> old friend. a/an özündən sonra gələn <b>ilk sözün</b> səsinə görə seçilir.</div>` },
+  ],
+  examples: [
+    { en: 'I have a cat.', az: 'Mənim bir pişiyim var.' },
+    { en: 'She is a nurse.', az: 'O, tibb bacısıdır.' },
+    { en: 'He eats an apple every day.', az: 'O, hər gün bir alma yeyir.' },
+    { en: 'I saw an elephant at the zoo.', az: 'Zooparkda bir fil gördüm.' },
+    { en: 'I waited for an hour.', az: 'Bir saat gözlədim.' },
+    { en: 'He is a university student.', az: 'O, universitet tələbəsidir.' },
+  ],
+  reading: {
+    title: 'Mətn',
+    html: `I have <b>a</b> cat and <b>a</b> dog. The cat is small, and the dog is big. I also have <b>an</b> old bike. It's <b>an</b> unusual bike because it has three wheels. My sister is <b>a</b> nurse. She works in <b>a</b> hospital. Yesterday she met <b>an</b> artist at the café. He gave her <b>an</b> orange as <b>a</b> gift. It was <b>a</b> funny moment!`,
+    text: "I have a cat and a dog. The cat is small, and the dog is big. I also have an old bike. It's an unusual bike because it has three wheels. My sister is a nurse. She works in a hospital. Yesterday she met an artist at the café. He gave her an orange as a gift. It was a funny moment!",
+  },
+  exercises: [
+    { group: 'A. Fill in the blanks with a or an', type: 'mc', q: 'She is ___ teacher.', options: ['a', 'an'], a: 0, why: 'teacher /t/ samit səsi' },
+    { group: 'A. Fill in the blanks with a or an', type: 'mc', q: 'I have ___ idea.', options: ['a', 'an'], a: 1, why: 'idea /aɪ/ sait səsi' },
+    { group: 'A. Fill in the blanks with a or an', type: 'mc', q: 'He wants to eat ___ apple.', options: ['a', 'an'], a: 1, why: 'apple sait səsi ilə başlayır' },
+    { group: 'A. Fill in the blanks with a or an', type: 'mc', q: 'This is ___ interesting book.', options: ['a', 'an'], a: 1, why: 'a/an "interesting" sözünə görə seçilir — sait səsi' },
+    { group: 'A. Fill in the blanks with a or an', type: 'mc', q: 'We watched ___ movie last night.', options: ['a', 'an'], a: 0, why: 'movie /m/ samit səsi' },
+    { group: 'B. Correct the mistakes', type: 'fix', q: 'I have an dog.', a: ['I have a dog.'], why: 'dog samit səsi ilə başlayır → a' },
+    { group: 'B. Correct the mistakes', type: 'fix', q: 'She saw a elephant.', a: ['She saw an elephant.'], why: 'elephant sait səsi ilə başlayır → an' },
+    { group: 'B. Correct the mistakes', type: 'fix', q: 'He is an university student.', a: ['He is a university student.'], why: 'university /juː/ səsi ilə başlayır → a' },
+    { group: 'B. Correct the mistakes', type: 'fix', q: "It's a hour late.", a: ["It's an hour late."], why: 'hour-da h oxunmur → an' },
+    { group: 'C. Translate into English', type: 'tr', q: 'Mən bir müəlliməm.', a: ['I am a teacher.'] },
+    { group: 'C. Translate into English', type: 'tr', q: 'O bir alma yeyir.', a: ['He eats an apple.', 'She eats an apple.', 'He is eating an apple.', 'She is eating an apple.'], why: 'apple → an' },
+    { group: 'C. Translate into English', type: 'tr', q: 'Bu bir gözəl evdir.', a: ['This is a beautiful house.', 'This is a beautiful home.', 'This is a nice house.', 'This is a lovely house.', 'It is a beautiful house.'], why: 'beautiful samit səsi → a' },
+    { group: 'C. Translate into English', type: 'tr', q: 'Mən köhnə bir dost gördüm.', a: ['I saw an old friend.', 'I met an old friend.'], why: 'old sait səsi → an' },
+    { group: 'C. Translate into English', type: 'tr', q: 'Biz maraqlı bir kitab oxuyuruq.', a: ['We are reading an interesting book.', 'We read an interesting book.'], why: 'interesting sait səsi → an' },
+    { group: 'D. Əlavə: a yoxsa an?', type: 'mc', q: 'I waited for ___ hour.', options: ['a', 'an'], a: 1, why: 'h oxunmur → an hour' },
+    { group: 'D. Əlavə: a yoxsa an?', type: 'mc', q: 'She studies at ___ university.', options: ['a', 'an'], a: 0, why: '/juː/ səsi → a university' },
+    { group: 'D. Əlavə: a yoxsa an?', type: 'mc', q: 'He met ___ artist at the café.', options: ['a', 'an'], a: 1, why: 'artist sait səsi → an' },
+    { group: 'D. Əlavə: a yoxsa an?', type: 'mc', q: 'My sister works in ___ hospital.', options: ['a', 'an'], a: 0, why: 'hospital-da h oxunur → a' },
+  ],
+},
+];
 let gprog = JSON.parse(localStorage.getItem(KEY + '_grammar') || '{}');   // { lessonId: { best, done } }
 const saveG = () => localStorage.setItem(KEY + '_grammar', JSON.stringify(gprog));
 let gsess = null;                                                          // { id, ans: { i: {ok, val} } }
 const lessonById = id => GRAMMAR.find(l => l.id === id);
 const blankify = q => esc(q).replace(/_{2,}/g, '<span class="blank">&nbsp;?&nbsp;</span>');
-const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.!?]+$/, '').replace(/\s+/g, ' ').trim();
+/* müqayisə üçün normallaşdırma: böyük/kiçik hərf, durğu işarələri və qısa formalar (I'm = I am) fərq etmir */
+const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'")
+  .replace(/\b(i)'m\b/g, '$1 am').replace(/'re\b/g, ' are')
+  .replace(/\b(he|she|it|that|this|what|where|who|there)'s\b/g, '$1 is')
+  .replace(/\bisn't\b/g, 'is not').replace(/\baren't\b/g, 'are not').replace(/\bain't\b/g, 'am not')
+  .replace(/\bwasn't\b/g, 'was not').replace(/\bweren't\b/g, 'were not')
+  .replace(/\b(do|does|did|have|has|can|could|would|should)n't\b/g, '$1 not').replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not')
+  .replace(/[.,!?;:"]/g, '').replace(/\s+/g, ' ').trim();
+const EX_LABEL = { mc: 'Düzgün variantı seç', gap: 'Boşluğu doldur', fix: 'Səhvi tap — cümləni düzgün yaz', tr: 'İngiliscə tərcümə et', spell: 'Mənaya uyğun sözü yaz' };
+function checkAnswer(x, val) {
+  const v = norm(val), answers = [].concat(x.a);
+  if (answers.some(a => norm(a) === v)) return true;
+  // boşluq tapşırığında bütün cümləni yazıbsa da qəbul et
+  if (x.type === 'gap') return answers.some(a => norm(x.q.replace(/_{2,}/, a)) === v);
+  return false;
+}
 
 function renderGrammar() {
   const list = [...GRAMMAR].reverse();
@@ -553,6 +704,26 @@ function renderGrammar() {
       : '<p class="muted" style="margin-top:24px">Hələ grammar dərsi yoxdur. Bugünkü mövzunu Claude-a göndər, o burada dərs və tapşırıqlar hazırlayacaq.</p>'}`;
 }
 function openLesson(id) { gsess = { id, ans: {} }; go('lesson', { id }); }
+const curLesson = () => gsess?.virtual || lessonById(gsess?.id);
+function lessonBody(L) {
+  return `${L.intro ? `<p>${L.intro}</p>` : ''}
+    ${(L.sections || []).map(s => `<div class="rule"><h3>${esc(s.h)}</h3><div class="tbl-wrap">${s.html}</div></div>`).join('')}
+    ${L.examples?.length ? `<div class="rule"><h3>✅ Nümunələr</h3>${L.examples.map(e => `
+      <div class="example"><button class="icon" onclick="speak(${jsArg(e.en)})" title="Dinlə">🔊</button>
+        <div><div class="en">${esc(e.en)}</div>${e.az ? `<div class="az">${esc(e.az)}</div>` : ''}</div></div>`).join('')}</div>` : ''}
+    ${L.reading ? `<div class="rule"><h3>📖 ${esc(L.reading.title || 'Mətn')} <button class="icon" onclick="speak(${jsArg(L.reading.text)}, 0.85)" title="Mətni dinlə">🔊</button></h3>
+      <p class="reading">${L.reading.html}</p>${L.reading.az ? `<div class="az muted">${esc(L.reading.az)}</div>` : ''}</div>` : ''}`;
+}
+function exercisesShell(L) {
+  let prev = null;
+  return `<div class="gscore" id="gscore"></div>
+    <div id="exlist">${L.exercises.map((x, i) => {
+      const h = x.group && x.group !== prev ? `<h4 class="exgroup">${esc(x.group)}</h4>` : '';
+      prev = x.group;
+      return h + `<div class="ex" id="ex-${i}"></div>`;
+    }).join('')}</div>
+    <div id="gresult"></div>`;
+}
 function renderLesson() {
   const L = lessonById(state.id); if (!L) return go('grammar');
   if (!gsess || gsess.id !== L.id) gsess = { id: L.id, ans: {} };
@@ -560,15 +731,9 @@ function renderLesson() {
     <div class="row" style="margin-bottom:6px"><button onclick="go('grammar')">← Grammar</button></div>
     <h2>${lvl(L.level)} ${esc(L.title)}</h2>
     <div class="muted">📅 ${esc(L.date)} · ${L.exercises.length} tapşırıq</div>
-    ${L.intro ? `<p>${L.intro}</p>` : ''}
-    ${(L.sections || []).map(s => `<div class="rule"><h3>${esc(s.h)}</h3><div class="tbl-wrap">${s.html}</div></div>`).join('')}
-    ${L.examples?.length ? `<div class="rule"><h3>Nümunələr</h3>${L.examples.map(e => `
-      <div class="example"><button class="icon" onclick="speak(${jsArg(e.en)})" title="Dinlə">🔊</button>
-        <div><div class="en">${esc(e.en)}</div>${e.az ? `<div class="az">${esc(e.az)}</div>` : ''}</div></div>`).join('')}</div>` : ''}
+    ${lessonBody(L)}
     <h3 style="margin-top:30px">✍️ Tapşırıqlar</h3>
-    <div class="gscore" id="gscore"></div>
-    <div id="exlist">${L.exercises.map((_, i) => `<div class="ex" id="ex-${i}"></div>`).join('')}</div>
-    <div id="gresult"></div>`;
+    ${exercisesShell(L)}`;
   L.exercises.forEach((_, i) => drawEx(L, i));
   drawScore(L);
 }
@@ -576,13 +741,19 @@ function drawEx(L, i) {
   const x = L.exercises[i], r = gsess.ans[i], el = document.getElementById('ex-' + i);
   el.className = 'ex' + (r ? (r.ok ? ' ok' : ' bad') : '');
   const correctText = x.type === 'mc' ? x.options[x.a] : [].concat(x.a)[0];
-  el.innerHTML = `<div class="num">${i + 1}. ${x.type === 'mc' ? 'Düzgün variantı seç' : 'Boşluğu doldur'}</div>
-    <div class="q">${blankify(x.q)}</div>
+  const qHtml = x.type === 'fix' ? `<span style="color:var(--bad);font-weight:700">✗</span> ${esc(x.q)}`
+              : x.type === 'tr' ? `🇦🇿 ${esc(x.q)}` : blankify(x.q);
+  const ph = { gap: 'cavabı yaz...', fix: 'düzgün cümləni yaz...', tr: 'ingiliscə yaz...', spell: 'sözü yaz...' }[x.type];
+  const val = r ? r.val : (x.type === 'fix' ? x.q : '');
+  const canOverride = r && !r.ok && (x.type === 'fix' || x.type === 'tr');
+  el.innerHTML = `<div class="num">${i + 1}. ${esc(x.label || EX_LABEL[x.type])}${x.src ? ` · <span style="font-weight:400">${esc(x.src)}</span>` : ''}</div>
+    <div class="q">${x.speak ? `<button class="icon" onclick="playWord(${jsArg(x.speak)})" title="Dinlə">🔊</button> ` : ''}${qHtml}</div>
     ${x.type === 'mc'
       ? `<div class="opts">${x.options.map((o, j) => `<button class="opt ${r ? (j === x.a ? 'correct' : (r.val === j ? 'wrong' : '')) : ''}" ${r ? 'disabled' : ''} onclick="answerMC(${i},${j})">${esc(o)}</button>`).join('')}</div>`
-      : `<div class="gapline"><input id="gap-${i}" ${r ? 'disabled' : ''} value="${esc(r ? r.val : '')}" placeholder="cavabı yaz..." autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')answerGap(${i})">
+      : `<div class="gapline"><input id="gap-${i}" data-text ${r ? 'disabled' : ''} value="${esc(val)}" placeholder="${ph}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')answerGap(${i})">
          ${r ? '' : `<button class="primary" onclick="answerGap(${i})">Yoxla</button>`}</div>`}
-    ${r ? `<div class="why">${r.ok ? '✅ Düzdür!' : `❌ Düzgün cavab: <span class="ans">${esc(correctText)}</span>`}${x.why ? ` — ${esc(x.why)}` : ''}</div>` : ''}`;
+    ${r ? `<div class="why">${r.ok ? (r.override ? '✅ Qəbul olundu' : '✅ Düzdür!') : `❌ Düzgün cavab: <span class="ans">${esc(correctText)}</span>`}${x.why ? ` — ${esc(x.why)}` : ''}
+      ${canOverride ? `<div style="margin-top:8px"><button class="learn" onclick="overrideOk(${i})">✔ Mənim cavabım da düzdür</button></div>` : ''}</div>` : ''}`;
 }
 function drawScore(L) {
   const vals = Object.values(gsess.ans), ok = vals.filter(v => v.ok).length, n = L.exercises.length;
@@ -590,36 +761,104 @@ function drawScore(L) {
   const res = document.getElementById('gresult');
   if (vals.length < n) { res.innerHTML = ''; return; }
   const pct = Math.round(ok / n * 100);
-  const p = gprog[L.id] || { best: 0 };
-  gprog[L.id] = { best: Math.max(p.best, pct), done: todayStr() }; saveG();
+  let extra = '', again;
+  if (gsess.review) {
+    again = `<button onclick="startReview()">🎲 Yeni təkrar</button>`;
+  } else {
+    const p = gprog[L.id] || { best: 0 };
+    gprog[L.id] = { best: Math.max(p.best, pct), done: todayStr() }; saveG();
+    extra = ` · Ən yaxşı nəticə: ${gprog[L.id].best}%`;
+    again = `<button onclick="openLesson('${L.id}')">🔄 Yenidən</button>`;
+  }
   res.innerHTML = `<div class="done" style="margin:20px auto">
     <div style="font-size:46px">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</div>
     <div class="big">${pct}% düz</div>
-    <div class="muted">${ok} / ${n} · Ən yaxşı nəticə: ${gprog[L.id].best}%</div>
+    <div class="muted">${ok} / ${n}${extra}</div>
     <div class="row" style="justify-content:center;margin-top:20px">
-      <button onclick="openLesson('${L.id}')">🔄 Yenidən</button>
+      ${again}
       ${ok < n ? `<button class="primary" onclick="retryWrong()">🔁 Səhvləri təkrarla (${n - ok})</button>` : ''}
     </div></div>`;
 }
+function focusNextText(i) {
+  const next = [...document.querySelectorAll('input[data-text]')].find(el => !el.disabled && +el.id.slice(4) > i);
+  if (next) { next.focus({ preventScroll: true }); next.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
 function answerMC(i, j) {
-  const L = lessonById(gsess.id), x = L.exercises[i];
+  const L = curLesson(), x = L.exercises[i];
   if (gsess.ans[i]) return;
   gsess.ans[i] = { ok: j === x.a, val: j };
   drawEx(L, i); drawScore(L);
 }
 function answerGap(i) {
-  const L = lessonById(gsess.id), x = L.exercises[i], inp = document.getElementById('gap-' + i);
+  const L = curLesson(), x = L.exercises[i], inp = document.getElementById('gap-' + i);
   if (gsess.ans[i] || !inp.value.trim()) return;
-  gsess.ans[i] = { ok: [].concat(x.a).some(a => norm(a) === norm(inp.value)), val: inp.value.trim() };
+  if (x.type === 'fix' && norm(inp.value) === norm(x.q)) { inp.placeholder = 'Cümləni dəyiş — səhv hələ də var'; inp.select(); return; }
+  gsess.ans[i] = { ok: checkAnswer(x, inp.value), val: inp.value.trim() };
   drawEx(L, i); drawScore(L);
-  const nextInp = document.getElementById('gap-' + (i + 1)); if (nextInp && !nextInp.disabled) nextInp.focus({ preventScroll: true });
+  focusNextText(i);
+}
+function overrideOk(i) {
+  const L = curLesson(); gsess.ans[i].ok = true; gsess.ans[i].override = true;
+  drawEx(L, i); drawScore(L);
 }
 function retryWrong() {
-  const L = lessonById(gsess.id);
+  const L = curLesson();
   Object.keys(gsess.ans).forEach(i => { if (!gsess.ans[i].ok) delete gsess.ans[i]; });
   L.exercises.forEach((_, i) => drawEx(L, i)); drawScore(L);
   const first = L.exercises.findIndex((_, i) => !gsess.ans[i]);
   document.getElementById('ex-' + first)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ---------- Təkrar: öyrəndiyim sözlər + grammar tapşırıqları, təsadüfi ---------- */
+let reviewOpts = JSON.parse(localStorage.getItem(KEY + '_review') || '{"mode":"mix","n":20}');
+const shuffleArr = a => { a = [...a]; for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; } return a; };
+function wordQuestion(c, pool) {
+  const why = `${c.term}${c.ipa ? ' ' + c.ipa : ''} = ${c.def}${c.az ? ' · 🇦🇿 ' + c.az : ''}`;
+  const others = shuffleArr(pool.filter(o => o.term.toLowerCase() !== c.term.toLowerCase() && o.def !== c.def));
+  const r = Math.random();
+  if (r < 0.4) {
+    const options = shuffleArr([c.def, ...[...new Set(others.map(o => o.def))].slice(0, 3)]);
+    return { type: 'mc', label: 'Bu sözün mənası nədir?', q: c.term, speak: c.term, options, a: options.indexOf(c.def), why, src: '🔤 Söz' };
+  }
+  if (r < 0.75) {
+    const options = shuffleArr([c.term, ...[...new Set(others.map(o => o.term))].slice(0, 3)]);
+    return { type: 'mc', label: 'Bu mənaya uyğun söz hansıdır?', q: c.def, options, a: options.indexOf(c.term), why, src: '🔤 Söz' };
+  }
+  return { type: 'spell', label: 'Mənaya uyğun sözü yaz', q: c.def + (c.az ? ` (${c.az})` : ''), a: [c.term], why, src: '🔤 Söz' };
+}
+function buildReview() {
+  const pool = db.folders.flatMap(f => f.cards);
+  const words = reviewOpts.mode === 'grammar' ? [] : allLearned().map(x => wordQuestion(x.c, pool));
+  const gram = reviewOpts.mode === 'words' ? [] : GRAMMAR.flatMap(L => L.exercises.map(x => ({ ...x, group: undefined, src: '📘 ' + L.title.replace(/^Lesson \d+:\s*/, '') })));
+  let items;
+  if (reviewOpts.mode === 'mix' && words.length && gram.length) {
+    const half = Math.ceil(reviewOpts.n / 2);
+    const w = shuffleArr(words).slice(0, Math.max(half, reviewOpts.n - gram.length));
+    items = [...w, ...shuffleArr(gram).slice(0, reviewOpts.n - w.length)];
+  } else items = [...words, ...gram];
+  return shuffleArr(shuffleArr(items).slice(0, reviewOpts.n));
+}
+function startReview() {
+  gsess = { id: 'review', review: true, ans: {}, virtual: { id: 'review', title: 'Təkrar', exercises: buildReview() } };
+  go('review');
+}
+function setReview(k, v) { reviewOpts[k] = v; localStorage.setItem(KEY + '_review', JSON.stringify(reviewOpts)); gsess = null; render(); }
+function renderReview() {
+  const nW = allLearned().length, nG = GRAMMAR.reduce((a, L) => a + L.exercises.length, 0);
+  const chip = (k, v, t) => `<button class="${reviewOpts[k] === v ? 'on' : ''}" onclick="setReview('${k}', ${JSON.stringify(v).replace(/"/g, "'")})">${t}</button>`;
+  const avail = reviewOpts.mode === 'words' ? nW : reviewOpts.mode === 'grammar' ? nG : nW + nG;
+  const session = gsess?.review ? gsess.virtual : null;
+  app.innerHTML = `
+    <div class="row"><div style="flex:1"><h2>🔁 Təkrar</h2>
+      <div class="muted">Öyrəndiyin sözlər (🏆 ${nW}) və grammar tapşırıqları (📘 ${nG}) təsadüfi sırayla</div></div></div>
+    <div class="chips">${chip('mode', 'mix', '🎲 Qarışıq')}${chip('mode', 'words', '🔤 Yalnız sözlər')}${chip('mode', 'grammar', '📘 Yalnız grammar')}</div>
+    <div class="chips">${[10, 20, 30].map(n => chip('n', n, n + ' sual')).join('')}</div>
+    <div class="row" style="margin-top:16px">
+      <button class="primary" ${avail ? '' : 'disabled'} onclick="startReview()">${session ? '🎲 Yeni təkrar başlat' : '▶ Başla'}</button>
+      ${!avail ? `<span class="muted">${reviewOpts.mode === 'grammar' ? 'Hələ grammar dərsi yoxdur.' : 'Hələ öyrəndiyin söz yoxdur — qovluqda sözlərin yanında "Öyrəndim" bas.'}</span>` : ''}
+    </div>
+    ${session ? `<div style="margin-top:10px">${exercisesShell(session)}</div>` : ''}`;
+  if (session) { session.exercises.forEach((_, i) => drawEx(session, i)); drawScore(session); }
 }
 
 /* ---------- Study ---------- */
