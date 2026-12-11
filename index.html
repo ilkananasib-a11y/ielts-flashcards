@@ -94,6 +94,48 @@
   a.btn:hover{border-color:var(--accent)}
   .face .src{position:absolute;bottom:14px;right:18px;font-size:12px;color:var(--muted)}
   .switch{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+  .item .ipa{white-space:nowrap}
+
+  /* klaviatura qısayolları yazısı: toxunma ekranlı cihazlarda (telefon, planşet) göstərilmir */
+  @media (hover: none), (pointer: coarse){ .hint{display:none} }
+  /* ---------- Mobile ---------- */
+  @media (max-width: 640px){
+    header{padding:10px 14px;gap:8px}
+    header h1{font-size:16px;flex:1;margin:0;white-space:nowrap}
+    nav{order:5;flex:1 0 100%}
+    nav button{flex:1;padding:8px 10px;font-size:14px}
+    header .sp, header label[for=voiceSel], header > button.icon{display:none}
+    #voiceSel{max-width:175px;font-size:13px;padding:7px 6px}
+    main{padding:14px}
+    h2{font-size:20px}
+    button{padding:8px 12px}
+    .row > div[style*="flex:1"]{flex:1 0 100% !important}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .folder{padding:14px}
+    .folder .name{font-size:15px;padding-right:28px}
+    .folder .lvl{top:12px;right:12px}
+    /* söz sətri: söz + məna üst-üstə, düymələr aşağıda bir sırada */
+    .item{grid-template-columns:auto 1fr;gap:4px 10px;padding:12px}
+    .item > div:nth-child(3){grid-column:2;color:var(--ink);font-size:15px}
+    .item .acts{grid-column:1 / -1;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+    .lbl{display:none}
+    h3{flex-wrap:wrap;font-size:17px}
+    /* kartlar */
+    .study{gap:12px}
+    .scene{height:min(56vh,340px)}
+    .face{padding:22px}
+    .face .big{font-size:34px}
+    .face .def{font-size:22px}
+    .face .ipa{font-size:17px}
+    .controls{gap:6px}
+    .controls button, .controls a.btn{padding:9px 11px;font-size:14px}
+    .controls .counter{min-width:56px}
+    .hint{display:none}
+    .score{font-size:14px;gap:12px}
+    .switch{font-size:13px}
+    .done{padding:26px 16px}
+    .stats{gap:16px}
+  }
 </style>
 </head>
 <body>
@@ -251,9 +293,29 @@ function speak(text, rate = 0.9) {
 }
 
 /* ---------- Real human recordings (Wiktionary / Wikimedia Commons, UK first) ---------- */
-localStorage.removeItem(KEY + '_audio'); localStorage.removeItem(KEY + '_mode');   // köhnə, işləməyən mənbənin qalıqları
-const audioCache = JSON.parse(localStorage.getItem(KEY + '_audio2') || '{}');
-let currentAudio = null;
+['_audio', '_audio2', '_mode'].forEach(k => localStorage.removeItem(KEY + k));   // köhnə keş (iPhone-da .ogg çalmırdı)
+const audioCache = JSON.parse(localStorage.getItem(KEY + '_audio3') || '{}');
+/* .ogg faylı iPhone Safari-də çalmır → Wikimedia-nın hazır mp3 versiyasını götür */
+async function playableUrl(file) {
+  const direct = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file);
+  if (!/\.(ogg|oga|opus|webm)$/i.test(file)) return direct;   // .wav, .mp3 hər yerdə çalır
+  try {
+    const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=videoinfo&viprop=derivatives&titles=' + encodeURIComponent('File:' + file));
+    const p = Object.values((await r.json()).query?.pages || {})[0];
+    const mp3 = p?.videoinfo?.[0]?.derivatives?.find(d => /mpeg|mp3/i.test(d.type));
+    if (mp3) return mp3.src;
+  } catch {}
+  return direct;
+}
+/* tək pleyer: iPhone ilk toxunuşda onun kilidini açır, sonra avtomatik səsləndirmə də işləyir */
+const player = new Audio();
+function unlockAudio() {
+  player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  player.play().catch(() => {});
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {}
+}
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockAudio, { once: true, capture: true }));
+function prefetchAudio(terms) { if (voiceSel.value === 'human') terms.forEach(t => humanAudio(t)); }
 function accentOf(file, label) {
   const s = file + ' ' + label;
   if (/\b(UK|RP|England|English|British|London|Scotland|Wales)\b|^en-(uk|gb)-|Vealhurl/i.test(s)) return { a: 'UK', score: 4 };
@@ -273,24 +335,22 @@ async function humanAudio(term) {
     const files = [...sec.matchAll(/\{\{audio\|en\|([^|}]+)((?:\|[^}]*)?)\}\}/gi)]
       .map(m => ({ file: m[1].trim(), ...accentOf(m[1].trim(), m[2]) }))
       .sort((a, b) => b.score - a.score);
-    audioCache[key] = files.length
-      ? { url: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(files[0].file), accent: files[0].a }
-      : null;
-    localStorage.setItem(KEY + '_audio2', JSON.stringify(audioCache));
+    audioCache[key] = files.length ? { url: await playableUrl(files[0].file), accent: files[0].a } : null;
+    localStorage.setItem(KEY + '_audio3', JSON.stringify(audioCache));
     return audioCache[key];
   } catch { return null; }                    // internet yoxdur
 }
 function setSrc(text) { const el = document.getElementById('src-label'); if (el) el.textContent = text; }
 async function playWord(term) {
-  speechSynthesis.cancel(); if (currentAudio) currentAudio.pause();
+  speechSynthesis.cancel(); player.pause();
   let why = '';
   if (voiceSel.value === 'human') {
     setSrc('⏳');
     const a = await humanAudio(term);
     if (a) {
       try {
-        currentAudio = new Audio(a.url);
-        await currentAudio.play();
+        player.src = a.url;
+        await player.play();
         setSrc(`🎙 Real insan səsi${a.accent ? ' (' + a.accent + ')' : ''}`);
         return;
       } catch (e) { why = e.name === 'NotAllowedError' ? ' — 🔊 bas' : ' — real səs yüklənmədi'; }
@@ -301,7 +361,7 @@ async function playWord(term) {
   setSrc(`🤖 Süni səs${v ? ' (' + (/GB/i.test(v.lang) ? 'UK' : /US/i.test(v.lang) ? 'US' : v.lang) + ')' : ''}${why}`);
 }
 const cambridgeUrl = term => 'https://dictionary.cambridge.org/dictionary/english/' + encodeURIComponent(term.toLowerCase().trim().replace(/\s+/g, '-'));
-const cambridgeBtn = (term, extra = '') => `<a class="btn ${extra}" href="${cambridgeUrl(term)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Cambridge Dictionary-də aç: UK və US səsi, nümunə cümlələr">📖 Cambridge</a>`;
+const cambridgeBtn = (term, extra = '') => `<a class="btn ${extra}" href="${cambridgeUrl(term)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Cambridge Dictionary-də aç: UK və US səsi, nümunə cümlələr">📖<span class="lbl"> Cambridge</span></a>`;
 
 /* ---------- Helpers ---------- */
 const app = document.getElementById('app');
@@ -504,7 +564,16 @@ function renderStudy() {
       ${c.learned ? '' : `<button class="learn" onclick="learnCurrent()">🏆 Öyrəndim — Öyrəndiklərimə əlavə et</button>`}
       <div class="hint">Space — çevir · ← → — keç · 1 — bilmirəm · 2 — bilirəm · 3 — öyrəndim · S — səsləndir</div>
     </div>`;
+  prefetchAudio(study.items.slice(study.i + 1, study.i + 4).map(k => findCard(...k)?.term).filter(Boolean));
   if (study.auto && !study.flipped && !study.spoken) { study.spoken = true; setTimeout(() => playWord(c.term), 250); }
+  // barmaqla sürüşdür: sola → növbəti, sağa → əvvəlki
+  const scene = app.querySelector('.scene'); let x0 = null, y0 = null;
+  scene.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  scene.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); dx < 0 ? next() : prev(); }
+  });
 }
 function flip() { study.flipped = !study.flipped; document.getElementById('card').classList.toggle('flipped', study.flipped); }
 function next() { study.i++; study.flipped = false; study.spoken = false; renderStudy(); }
