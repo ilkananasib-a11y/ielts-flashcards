@@ -433,7 +433,30 @@ function toggleLearned(fid, cid) {
 }
 
 /* ---------- Router ---------- */
-function go(view, extra = {}) { state = { view, ...extra }; render(); window.scrollTo(0, 0); }
+/* Bölmə ünvanda (#/...) saxlanır: səhifəni yeniləyəndə və ya "geri" basanda olduğun yerdə qalırsan */
+function hashOf(st) {
+  if (st.view === 'study') return study?.back ? hashOf(study.back) : '';   // kart sessiyası yenilənəndə qovluğa qayıdır
+  if (st.view === 'folder') return '#/folder/' + st.id;
+  if (st.view === 'lesson') return '#/lesson/' + st.id;
+  if (st.view === 'learned') return '#/learned' + (st.level ? '/' + st.level : '');
+  if (st.view === 'grammar' || st.view === 'review') return '#/' + st.view;
+  return '';
+}
+function stateFromHash() {
+  const [, view, arg] = decodeURIComponent(location.hash).split('/');
+  if (view === 'folder' && folderById(arg)) return { view, id: arg };
+  if (view === 'lesson' && lessonById(arg)) return { view, id: arg };
+  if (view === 'learned') return LEVELS.includes(arg) ? { view, level: arg } : { view };
+  if (view === 'grammar' || view === 'review') return { view };
+  return { view: 'home' };
+}
+function go(view, extra = {}) {
+  state = { view, ...extra };
+  const h = hashOf(state);
+  if (h !== location.hash && !(h === '' && !location.hash)) history.pushState(null, '', h || location.pathname + location.search);
+  render(); window.scrollTo(0, 0);
+}
+addEventListener('popstate', () => { state = stateFromHash(); render(); });
 function render() {
   document.getElementById('nav-home').classList.toggle('on', state.view === 'home' || state.view === 'folder');
   document.getElementById('nav-learned').classList.toggle('on', state.view === 'learned');
@@ -1178,6 +1201,7 @@ function importData() {
   inp.click();
 }
 
+state = stateFromHash();
 render();
 </script>
 </body>
