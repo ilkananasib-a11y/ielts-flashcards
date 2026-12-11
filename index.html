@@ -124,6 +124,15 @@
   .why{margin-top:10px;font-size:14px;color:var(--ink)}
   .why .ans{color:var(--good);font-weight:600}
   .exgroup{margin:26px 0 4px;color:var(--accent);font-size:16px}
+  .w{cursor:pointer;border-bottom:1px dotted #aab0cc;border-radius:3px;transition:background .1s}
+  .w:hover{background:var(--accent-soft);border-bottom-color:var(--accent)}
+  .wtip{position:absolute;z-index:60;background:#1e2233;color:#fff;padding:8px 12px 8px 8px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:280px;display:flex;gap:10px;align-items:center}
+  .wtip[hidden]{display:none}
+  .wtip button{background:rgba(255,255,255,.14);border:none;color:#fff;border-radius:9px;padding:7px 9px;font-size:16px}
+  .wtip button:hover{background:rgba(255,255,255,.25)}
+  .wtip .t{font-weight:700;font-size:15px}
+  .wtip .base{font-weight:400;opacity:.7}
+  .wtip .tr{opacity:.9}
   .reading{font-size:17px;line-height:1.8;margin:4px 0}
   .reading b{color:var(--accent)}
   .rule h3 .icon{margin-left:6px;font-size:14px}
@@ -566,7 +575,7 @@ const GRAMMAR = [
       </table>
       <div class="note">💡 Azərbaycan dilində "to be" çox vaxt şəkilçi ilə verilir: müəllim<b>əm</b> = I <b>am</b> a teacher, xoşbəxt<b>ik</b> = we <b>are</b> happy. İngiliscədə isə <b>am / is / are</b> mütləq yazılmalıdır.</div>` },
     { h: '❗ Negative Form — İnkar', html: `
-      <p>Felin arxasına <b>not</b> əlavə olunur:</p>
+      <p>Feilin arxasına <b>not</b> əlavə olunur:</p>
       <ul>
         <li>I <b>am not</b> tired. → I'm not tired.</li>
         <li>She <b>is not</b> here. → She <b>isn't</b> here.</li>
@@ -574,7 +583,7 @@ const GRAMMAR = [
       </ul>
       <div class="note">⚠️ "I amn't" deyilmir — yalnız <b>I'm not</b>.</div>` },
     { h: '❓ Question Form — Sual', html: `
-      <p>Fel (<b>am / is / are</b>) cümlənin əvvəlinə keçir:</p>
+      <p>Feil (<b>am / is / are</b>) cümlənin əvvəlinə keçir:</p>
       <ul>
         <li>You are happy. → <b>Are</b> you happy?</li>
         <li>She is a nurse. → <b>Is</b> she a nurse?</li>
@@ -596,7 +605,7 @@ const GRAMMAR = [
   exercises: [
     { group: 'A. Fill in the blanks', type: 'gap', q: 'I ___ a teacher.', a: ['am'], why: 'I → am' },
     { group: 'A. Fill in the blanks', type: 'gap', q: 'He ___ not my brother.', a: ['is'], why: 'he → is' },
-    { group: 'A. Fill in the blanks', type: 'gap', q: '___ they your friends?', a: ['are'], why: 'Sualda fel əvvələ keçir: they → Are' },
+    { group: 'A. Fill in the blanks', type: 'gap', q: '___ they your friends?', a: ['are'], why: 'Sualda feil əvvələ keçir: they → Are' },
     { group: 'A. Fill in the blanks', type: 'gap', q: 'She ___ 25 years old.', a: ['is'], why: 'Yaş "to be" ilə deyilir: she is 25' },
     { group: 'A. Fill in the blanks', type: 'gap', q: 'We ___ happy.', a: ['are'], why: 'we → are' },
     { group: 'B. Correct the mistakes', type: 'fix', q: 'You is kind.', a: ['You are kind.'], why: 'you → are' },
@@ -703,6 +712,104 @@ function renderGrammar() {
       </div>`; }).join('')}</div>`
       : '<p class="muted" style="margin-top:24px">Hələ grammar dərsi yoxdur. Bugünkü mövzunu Claude-a göndər, o burada dərs və tapşırıqlar hazırlayacaq.</p>'}`;
 }
+/* ---------- Grammar lüğəti: dərslərdəki ingiliscə sözlərin tərcüməsi (hover pəncərəsi üçün) ----------
+   Yeni dərs əlavə olunanda onun sözləri də bura əlavə olunur. Tapılmayan söz söz kartlarında axtarılır. */
+const GLOSS = {
+  // əvəzliklər və "to be"
+  i: 'mən', you: 'sən / siz', he: 'o (kişi)', she: 'o (qadın)', it: 'o (əşya, heyvan)', we: 'biz', they: 'onlar',
+  am: '"olmaq" — I ilə: -am/-əm (I am = mənəm)', is: '"olmaq" — he/she/it ilə: -dır/-dir', are: '"olmaq" — you/we/they ilə: -san/-ıq/-dırlar',
+  be: 'olmaq', to: '-a/-ə; feil qarşısında: -maq/-mək', was: 'idi (is/am-ın keçmişi)',
+  "i'm": 'I am — mən ...-am', "you're": 'you are — sən ...-san', "he's": 'he is — o ...-dır', "she's": 'she is — o ...-dır',
+  "it's": 'it is — o ...-dır', "we're": 'we are — biz ...-ıq', "they're": 'they are — onlar ...-dırlar',
+  "isn't": 'is not — deyil', "aren't": 'are not — deyil', "amn't": '❌ belə forma yoxdur — I am not / I\'m not',
+  not: 'deyil, yox', my: 'mənim', your: 'sənin / sizin', her: 'onun (qadın); onu', our: 'bizim', this: 'bu',
+  // artikllər və köməkçi sözlər
+  a: 'bir — samit səsi ilə başlayan sözdən əvvəl', an: 'bir — sait səsi ilə başlayan sözdən əvvəl', the: 'həmin, o (müəyyən artikl)',
+  and: 'və', or: 'və ya', at: '-da/-də (yer); saat ...-da', in: '-da/-də, içində', into: '-a/-ə, içinə', from: '-dan/-dən',
+  for: 'üçün; (müddət) ərzində', with: 'ilə', as: 'kimi, olaraq', because: 'çünki', also: 'həmçinin, də', when: 'nə vaxt; ... -anda',
+  here: 'burada', now: 'indi', yesterday: 'dünən', today: 'bu gün', tomorrow: 'sabah', every: 'hər', right: 'düz; cümlə sonunda: eləmi?', okay: 'yaxşı, qaydasında', hello: 'salam',
+  do: 'etmək (köməkçi feil)', have: 'var (mənim ... var); sahib olmaq', has: 'var (he/she/it ilə)',
+  // isimlər
+  student: 'tələbə', teacher: 'müəllim', friend: 'dost', doctor: 'həkim', nurse: 'tibb bacısı', artist: 'rəssam',
+  brother: 'qardaş', sister: 'bacı', classmate: 'sinif yoldaşı', cat: 'pişik', dog: 'it', elephant: 'fil',
+  year: 'il', day: 'gün', night: 'gecə', hour: 'saat (müddət)', moment: 'an',
+  school: 'məktəb', home: 'ev; at home — evdə', place: 'yer, məkan', café: 'kafe', cafe: 'kafe', zoo: 'zoopark',
+  hospital: 'xəstəxana', university: 'universitet', meeting: 'görüş, iclas',
+  car: 'maşın', bike: 'velosiped', wheel: 'təkər', book: 'kitab', movie: 'film', gift: 'hədiyyə', idea: 'fikir, ideya',
+  apple: 'alma', banana: 'banan', egg: 'yumurta', orange: 'portağal',
+  // sifətlər
+  kind: 'mehriban', happy: 'xoşbəxt', tired: 'yorğun', hungry: 'ac', ready: 'hazır', tall: 'hündür (boylu)',
+  old: 'yaşlı; köhnə', nice: 'gözəl, xoş', late: 'gec, gecikmiş', small: 'kiçik', big: 'böyük', funny: 'gülməli',
+  unusual: 'qeyri-adi', interesting: 'maraqlı', important: 'vacib', last: 'keçən; sonuncu', three: 'üç',
+  // feillər
+  start: 'başlamaq', eat: 'yemək', see: 'görmək', saw: 'gördü (see-nin keçmişi)', wait: 'gözləmək', work: 'işləmək; iş',
+  meet: 'görüşmək, tanış olmaq', met: 'tanış oldu, rastlaşdı (meet-in keçmişi)', give: 'vermək', gave: 'verdi (give-in keçmişi)',
+  want: 'istəmək', watch: 'baxmaq (film, TV)', study: 'oxumaq, təhsil almaq', use: 'istifadə etmək',
+  // yer və adlar
+  italy: 'İtaliya', canada: 'Kanada', spain: 'İspaniya', john: 'Con (ad)', alex: 'Aleks (ad)', anna: 'Anna (ad)',
+  // qrammatik terminlər / tapşırıq başlıqları
+  pronoun: 'əvəzlik', subject: 'mübtəda', verb: 'feil', noun: 'isim', singular: 'tək (say)', plural: 'cəm',
+  example: 'nümunə', negative: 'inkar', question: 'sual', form: 'forma', present: 'indiki', simple: 'sadə',
+  lesson: 'dərs', fill: 'doldurmaq', blank: 'boşluq', correct: 'düzəltmək; düzgün', mistake: 'səhv',
+  translate: 'tərcümə etmək', english: 'ingilis dili',
+};
+function glossLookup(word) {
+  const k = word.toLowerCase().replace(/’/g, "'");
+  const cands = [k, k.replace(/'s$/, ''), k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, ''),
+                 k.replace(/ed$/, ''), k.replace(/d$/, ''), k.replace(/ing$/, ''), k.replace(/ing$/, 'e')];
+  for (const c of cands) if (GLOSS[c]) return { base: c, az: GLOSS[c] };
+  const card = db.folders.flatMap(f => f.cards).find(c => cands.includes(c.term.toLowerCase()));
+  return card ? { base: card.term, az: card.az || card.def } : null;
+}
+/* İngiliscə sözləri tapıb kliklənən <span class="w"> ilə əhatə edir (Azərbaycanca mətnə toxunmur) */
+function wrapWords(root) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest('button, input, textarea, .w, .az, .why') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue, re = /\p{L}+(?:['’]\p{L}+)?/gu; let m, last = 0, frag = null;
+    while ((m = re.exec(t))) {
+      if (!/^[A-Za-zé'’]+$/.test(m[0]) || m[0] === 'i' || !glossLookup(m[0])) continue;   // kiçik 'i' = hərf, 'I' deyil   // yalnız ingiliscə və lüğətdə olan sözlər
+      frag = frag || document.createDocumentFragment();
+      frag.append(t.slice(last, m.index));
+      const s = document.createElement('span'); s.className = 'w'; s.textContent = m[0];
+      frag.append(s); last = re.lastIndex;
+    }
+    if (frag) { frag.append(t.slice(last)); n.replaceWith(frag); }
+  });
+}
+/* Hover / toxunuş pəncərəsi */
+const wtip = document.createElement('div'); wtip.className = 'wtip'; wtip.hidden = true; document.body.appendChild(wtip);
+let tipWord = null, tipTimer = null;
+function showTip(el) {
+  clearTimeout(tipTimer);
+  const word = el.textContent, g = glossLookup(word); if (!g) return;
+  tipWord = word;
+  const shown = g.base.toLowerCase() !== word.toLowerCase() ? `${esc(word)} <span class="base">→ ${esc(g.base)}</span>` : esc(word);
+  wtip.innerHTML = `<button onclick="playWord(tipWord)" title="Dinlə">🔊</button><div><div class="t">${shown}</div><div class="tr">${esc(g.az)}</div></div>`;
+  wtip.hidden = false;
+  const r = el.getBoundingClientRect(), tw = wtip.offsetWidth, th = wtip.offsetHeight;
+  let top = r.top + scrollY - th - 8; if (r.top - th - 8 < 70) top = r.bottom + scrollY + 8;
+  const left = Math.max(8 + scrollX, Math.min(r.left + scrollX + r.width / 2 - tw / 2, scrollX + innerWidth - tw - 8));
+  wtip.style.top = top + 'px'; wtip.style.left = left + 'px';
+}
+const hideTip = (delay = 250) => { clearTimeout(tipTimer); tipTimer = setTimeout(() => { wtip.hidden = true; }, delay); };
+let lastPointer = 'mouse';   // siçan → hover ilə göstər; toxunuş → klik/toxunuş ilə
+document.addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  if (e.target.closest?.('.wtip')) return clearTimeout(tipTimer);
+  const w = e.target.closest?.('.w'); if (w) showTip(w);
+});
+document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest?.('.w, .wtip')) hideTip(); });
+document.addEventListener('click', e => {
+  const w = e.target.closest('.w');
+  if (w) { showTip(w); playWord(w.textContent); return; }   // klik / toxunuş: tərcümə + səs
+  if (!e.target.closest('.wtip')) hideTip(0);
+});
+addEventListener('scroll', () => { if (!wtip.hidden && lastPointer !== 'mouse') hideTip(0); }, { passive: true });
+
 function openLesson(id) { gsess = { id, ans: {} }; go('lesson', { id }); }
 const curLesson = () => gsess?.virtual || lessonById(gsess?.id);
 function lessonBody(L) {
@@ -736,6 +843,7 @@ function renderLesson() {
     ${exercisesShell(L)}`;
   L.exercises.forEach((_, i) => drawEx(L, i));
   drawScore(L);
+  app.querySelectorAll('.rule, .exgroup').forEach(wrapWords);
 }
 function drawEx(L, i) {
   const x = L.exercises[i], r = gsess.ans[i], el = document.getElementById('ex-' + i);
@@ -754,6 +862,7 @@ function drawEx(L, i) {
          ${r ? '' : `<button class="primary" onclick="answerGap(${i})">Yoxla</button>`}</div>`}
     ${r ? `<div class="why">${r.ok ? (r.override ? '✅ Qəbul olundu' : '✅ Düzdür!') : `❌ Düzgün cavab: <span class="ans">${esc(correctText)}</span>`}${x.why ? ` — ${esc(x.why)}` : ''}
       ${canOverride ? `<div style="margin-top:8px"><button class="learn" onclick="overrideOk(${i})">✔ Mənim cavabım da düzdür</button></div>` : ''}</div>` : ''}`;
+  if (x.src !== '🔤 Söz') wrapWords(el.querySelector('.q'));   // söz təkrarında cavabı göstərməsin
 }
 function drawScore(L) {
   const vals = Object.values(gsess.ans), ok = vals.filter(v => v.ok).length, n = L.exercises.length;
